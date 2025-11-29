@@ -40,10 +40,20 @@ class Strings {
 
   // ========== AI添削・提案 ==========
   static const String aiAssistTitle = '添削・提案';
-  static const String aiAssistInputLabel = 'メッセージを入力してください';
-  static const String aiAssistInputHint = '例：今日暇だったら映画でも見に行かない？';
-  static const String aiAssistCorrectionButton = '添削';
-  static const String aiAssistSuggestionButton = '提案';
+  static const String aiAssistTabCorrection = '添削';
+  static const String aiAssistTabSuggestion = '提案';
+  // 添削モード
+  static const String aiAssistCorrectionLabel = '送りたいメッセージを入力してください';
+  static const String aiAssistCorrectionDescription =
+      '自分のメッセージをより良い印象に改善します。相手に伝わりやすく、好印象な表現を提案します。';
+  static const String aiAssistCorrectionHint = 'あなたが送りたいメッセージを入力してください';
+  static const String aiAssistCorrectionSubmit = 'AIで分析する';
+  // 提案モード
+  static const String aiAssistSuggestionLabel = '相手からのメッセージを入力してください';
+  static const String aiAssistSuggestionDescription =
+      '相手からのメッセージに対する返信案を作成します。自然で好印象な返し方を複数パターン提案します。';
+  static const String aiAssistSuggestionHint = '例：今日カフェ行ってきたよ！この写真見て😊';
+  static const String aiAssistSuggestionSubmit = 'AIで分析する';
 
   // ========== 添削 ==========
   static const String correctionTitle = '返信の添削';
@@ -90,4 +100,13 @@ class Strings {
   static String analysisCharCount(int count) => '$count 文字読み込み完了';
   static const String analysisLoading = 'AI分析中...';
   static const String analysisLoadingSubtitle = 'やり取りを詳しく分析しています';
+
+  // 分析結果
+  static const String analysisResultTitle = '脈あり診断結果';
+  static const String analysisNewAnalysis = '新しく分析';
+  static const String analysisScoreLabel = '脈あり度';
+  static const String analysisWhyTitle = 'なぜこの度合い？';
+  static const String analysisPositiveTitle = 'ポジティブな点';
+  static const String analysisImprovementTitle = '改善の余地';
+  static const String analysisAdviceTitle = '何を頑張ればいい？';
 }

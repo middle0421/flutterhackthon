@@ -9,10 +9,12 @@ class Dimens {
   static const double x16 = 16.0;
   static const double x20 = 20.0;
   static const double x24 = 24.0;
+  static const double x28 = 28.0;
   static const double x32 = 32.0;
   static const double x40 = 40.0;
   static const double x48 = 48.0;
   static const double x50 = 50.0;
+  static const double x56 = 56.0;
   static const double x64 = 64.0;
   static const double x80 = 80.0;
   static const double x180 = 180.0;

@@ -9,6 +9,13 @@ import '../../../correction/presentation/screens/correction_screen.dart';
 import '../../../suggestion/presentation/providers/suggestion_provider.dart';
 import '../../../suggestion/presentation/screens/suggestion_screen.dart';
 
+// 入力モード
+enum AiAssistMode { correction, suggestion }
+
+final aiAssistModeProvider = StateProvider<AiAssistMode>(
+  (ref) => AiAssistMode.correction,
+);
+
 class AiAssistSelectionScreen extends ConsumerStatefulWidget {
   const AiAssistSelectionScreen({super.key});
 
@@ -39,32 +46,32 @@ class _AiAssistSelectionScreenState
     super.dispose();
   }
 
-  void _onCorrection() {
+  void _onSubmit() {
     if (!_hasText) return;
     final message = _controller.text.trim();
-    ref.read(correctionProvider.notifier).submitForCorrection(message);
-    _controller.clear();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const CorrectionScreen(showBackButton: true),
-      ),
-    );
-  }
+    final mode = ref.read(aiAssistModeProvider);
 
-  void _onSuggestion() {
-    if (!_hasText) return;
-    final message = _controller.text.trim();
-    ref.read(suggestionProvider.notifier).submitForSuggestion(message);
-    _controller.clear();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => const SuggestionScreen(),
-      ),
-    );
+    if (mode == AiAssistMode.correction) {
+      ref.read(correctionProvider.notifier).submitForCorrection(message);
+      _controller.clear();
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => const CorrectionScreen(showBackButton: true),
+        ),
+      );
+    } else {
+      ref.read(suggestionProvider.notifier).submitForSuggestion(message);
+      _controller.clear();
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SuggestionScreen()));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final mode = ref.watch(aiAssistModeProvider);
+
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: const _AiAssistAppBar(),
@@ -76,25 +83,59 @@ class _AiAssistSelectionScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // モード切り替えトグル
+                  _ModeToggle(
+                    currentMode: mode,
+                    onModeChanged: (newMode) {
+                      ref.read(aiAssistModeProvider.notifier).state = newMode;
+                    },
+                  ),
+                  SizedBox(height: Dimens.x16),
+
+                  // ラベル
                   Text(
-                    Strings.aiAssistInputLabel,
+                    mode == AiAssistMode.correction
+                        ? Strings.aiAssistCorrectionLabel
+                        : Strings.aiAssistSuggestionLabel,
                     style: TextStyle(
                       fontSize: TextSizes.medium,
                       fontWeight: FontWeight.w500,
                       color: Colors.grey.shade800,
                     ),
                   ),
+                  SizedBox(height: Dimens.x8),
+
+                  // 説明文
+                  _DescriptionBox(
+                    description:
+                        mode == AiAssistMode.correction
+                            ? Strings.aiAssistCorrectionDescription
+                            : Strings.aiAssistSuggestionDescription,
+                    color:
+                        mode == AiAssistMode.correction
+                            ? AppColors.primaryPurple
+                            : AppColors.primaryPink,
+                  ),
                   SizedBox(height: Dimens.x16),
-                  _MessageInput(controller: _controller),
+
+                  // 入力エリア
+                  _MessageInput(
+                    controller: _controller,
+                    hintText:
+                        mode == AiAssistMode.correction
+                            ? Strings.aiAssistCorrectionHint
+                            : Strings.aiAssistSuggestionHint,
+                    borderColor:
+                        mode == AiAssistMode.correction
+                            ? AppColors.primaryPurple
+                            : AppColors.primaryPink,
+                    hasText: _hasText,
+                  ),
                 ],
               ),
             ),
           ),
-          _BottomButtons(
-            isEnabled: _hasText,
-            onCorrection: _onCorrection,
-            onSuggestion: _onSuggestion,
-          ),
+          _SubmitButton(mode: mode, isEnabled: _hasText, onTap: _onSubmit),
         ],
       ),
     );
@@ -132,10 +173,119 @@ class _AiAssistAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+class _ModeToggle extends StatelessWidget {
+  final AiAssistMode currentMode;
+  final ValueChanged<AiAssistMode> onModeChanged;
+
+  const _ModeToggle({required this.currentMode, required this.onModeChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _ToggleButton(
+            icon: Icons.edit_outlined,
+            label: Strings.aiAssistTabCorrection,
+            color: AppColors.primaryPurple,
+            isSelected: currentMode == AiAssistMode.correction,
+            onTap: () => onModeChanged(AiAssistMode.correction),
+          ),
+        ),
+        Expanded(
+          child: _ToggleButton(
+            icon: Icons.lightbulb_outline,
+            label: Strings.aiAssistTabSuggestion,
+            color: AppColors.primaryPink,
+            isSelected: currentMode == AiAssistMode.suggestion,
+            onTap: () => onModeChanged(AiAssistMode.suggestion),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ToggleButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ToggleButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: Dimens.x20),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: TextSizes.medium,
+          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: isSelected ? color : Colors.transparent,
+        foregroundColor: isSelected ? Colors.white : Colors.grey.shade500,
+        elevation: isSelected ? 2 : 0,
+        shadowColor:
+            isSelected ? color.withValues(alpha: 0.5) : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Dimens.x28),
+        ),
+      ),
+    );
+  }
+}
+
+class _DescriptionBox extends StatelessWidget {
+  final String description;
+  final Color color;
+
+  const _DescriptionBox({required this.description, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(Dimens.x12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(Dimens.x12),
+      ),
+      child: Text(
+        description,
+        style: TextStyle(
+          fontSize: TextSizes.extraSmall,
+          color: Colors.grey.shade700,
+          height: 1.5,
+        ),
+      ),
+    );
+  }
+}
+
 class _MessageInput extends StatelessWidget {
   final TextEditingController controller;
+  final String hintText;
+  final Color borderColor;
+  final bool hasText;
 
-  const _MessageInput({required this.controller});
+  const _MessageInput({
+    required this.controller,
+    required this.hintText,
+    required this.borderColor,
+    required this.hasText,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -143,13 +293,17 @@ class _MessageInput extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
+        border: Border.all(
+          color: hasText ? borderColor : Colors.grey.shade200,
+          width: hasText ? 2 : 1,
+        ),
         boxShadow: AppDecorations.cardShadow,
       ),
       child: TextField(
         controller: controller,
         maxLines: 8,
         decoration: InputDecoration(
-          hintText: Strings.aiAssistInputHint,
+          hintText: hintText,
           hintStyle: TextStyle(
             fontSize: TextSizes.medium,
             color: Colors.grey.shade400,
@@ -166,99 +320,53 @@ class _MessageInput extends StatelessWidget {
   }
 }
 
-class _BottomButtons extends StatelessWidget {
-  final bool isEnabled;
-  final VoidCallback onCorrection;
-  final VoidCallback onSuggestion;
-
-  const _BottomButtons({
-    required this.isEnabled,
-    required this.onCorrection,
-    required this.onSuggestion,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(Dimens.x24),
-        child: Row(
-          children: [
-            Expanded(
-              child: _ActionButton(
-                icon: Icons.edit,
-                label: Strings.aiAssistCorrectionButton,
-                color: AppColors.primaryPurple,
-                isEnabled: isEnabled,
-                onTap: onCorrection,
-              ),
-            ),
-            SizedBox(width: Dimens.x16),
-            Expanded(
-              child: _ActionButton(
-                icon: Icons.lightbulb_outline,
-                label: Strings.aiAssistSuggestionButton,
-                color: AppColors.primaryPink,
-                isEnabled: isEnabled,
-                onTap: onSuggestion,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
+class _SubmitButton extends StatelessWidget {
+  final AiAssistMode mode;
   final bool isEnabled;
   final VoidCallback onTap;
 
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.color,
+  const _SubmitButton({
+    required this.mode,
     required this.isEnabled,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = isEnabled ? color : Colors.grey.shade300;
+    final color =
+        mode == AiAssistMode.correction
+            ? AppColors.primaryPurple
+            : AppColors.primaryPink;
+    final buttonText =
+        mode == AiAssistMode.correction
+            ? Strings.aiAssistCorrectionSubmit
+            : Strings.aiAssistSuggestionSubmit;
 
-    return GestureDetector(
-      onTap: isEnabled ? onTap : null,
-      child: Container(
-        height: Dimens.x50,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(Dimens.x12),
-          border: Border.all(
-            color: activeColor,
-            width: 1.5,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: Dimens.x20,
-              color: activeColor,
-            ),
-            SizedBox(width: Dimens.x8),
-            Text(
-              label,
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.all(Dimens.x24),
+        child: SizedBox(
+          width: double.infinity,
+          height: Dimens.x50,
+          child: ElevatedButton.icon(
+            onPressed: isEnabled ? onTap : null,
+            icon: Icon(Icons.auto_awesome, size: Dimens.x20),
+            label: Text(
+              buttonText,
               style: TextStyle(
                 fontSize: TextSizes.medium,
-                fontWeight: FontWeight.w500,
-                color: activeColor,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isEnabled ? color : Colors.grey.shade300,
+              foregroundColor: isEnabled ? Colors.white : Colors.grey.shade500,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(Dimens.x32),
+              ),
+              elevation: 0,
+            ),
+          ),
         ),
       ),
     );
