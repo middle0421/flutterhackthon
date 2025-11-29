@@ -69,4 +69,14 @@ class Strings {
   static const String suggestionLoading = 'AI提案中...';
   static const String suggestionLoadingSubtitle = '最適な返信を考えています';
   static String suggestionCount(int count) => '$countパターンの返信案を考えました';
+  static const String suggestionReceivedLabel = '相手からのメッセージ';
+  static const String suggestionExpectedReaction = '相手の予想リアクション';
+
+  // ========== 分析 ==========
+  static const String analysisTitle = '脈あり診断';
+  static const String analysisUploadLabel = 'LINEトーク履歴ファイルをアップロード';
+  static const String analysisClickToSelect = 'クリックしてファイルを選択';
+  static const String analysisFileFormat = '.txt形式のLINE履歴';
+  static const String analysisButton = '分析する';
+  static String analysisCharCount(int count) => '$count 文字読み込み完了';
 }

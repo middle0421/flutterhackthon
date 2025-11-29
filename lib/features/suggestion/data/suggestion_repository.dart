@@ -1,0 +1,50 @@
+import 'dart:convert';
+import 'package:google_generative_ai/google_generative_ai.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../../core/prompts/suggestion_prompts.dart';
+import '../domain/models/suggestion_result.dart';
+
+class SuggestionRepository {
+  GenerativeModel? _model;
+
+  Future<void> _ensureInitialized() async {
+    if (_model != null) return;
+
+    final apiKey = dotenv.env['GEMINI_API_KEY'];
+    if (apiKey == null || apiKey.isEmpty || apiKey == 'your_api_key_here') {
+      throw Exception('GEMINI_API_KEY not found in .env file');
+    }
+
+    _model = GenerativeModel(
+      model: 'gemini-2.0-flash',
+      apiKey: apiKey,
+      generationConfig: GenerationConfig(
+        responseMimeType: 'application/json',
+      ),
+    );
+  }
+
+  Future<List<SuggestionResult>> getSuggestions(String receivedMessage) async {
+    await _ensureInitialized();
+
+    final prompt = SuggestionPrompts.getSuggestionPrompt(receivedMessage);
+
+    try {
+      final response = await _model!.generateContent([Content.text(prompt)]);
+      final responseText = response.text;
+
+      if (responseText == null || responseText.isEmpty) {
+        throw Exception('Empty response from AI');
+      }
+
+      final jsonData = jsonDecode(responseText) as Map<String, dynamic>;
+      final suggestions = (jsonData['suggestions'] as List<dynamic>)
+          .map((e) => SuggestionResult.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      return suggestions;
+    } catch (e) {
+      throw Exception('提案の生成に失敗しました: $e');
+    }
+  }
+}

@@ -6,6 +6,8 @@ import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../correction/presentation/providers/correction_provider.dart';
 import '../../../correction/presentation/screens/correction_screen.dart';
+import '../../../suggestion/presentation/providers/suggestion_provider.dart';
+import '../../../suggestion/presentation/screens/suggestion_screen.dart';
 
 class AiAssistSelectionScreen extends ConsumerStatefulWidget {
   const AiAssistSelectionScreen({super.key});
@@ -51,7 +53,14 @@ class _AiAssistSelectionScreenState
 
   void _onSuggestion() {
     if (!_hasText) return;
-    // TODO: 提案処理へ
+    final message = _controller.text.trim();
+    ref.read(suggestionProvider.notifier).submitForSuggestion(message);
+    _controller.clear();
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const SuggestionScreen(),
+      ),
+    );
   }
 
   @override
@@ -179,6 +188,7 @@ class _BottomButtons extends StatelessWidget {
               child: _ActionButton(
                 icon: Icons.edit,
                 label: Strings.aiAssistCorrectionButton,
+                color: AppColors.primaryPurple,
                 isEnabled: isEnabled,
                 onTap: onCorrection,
               ),
@@ -188,6 +198,7 @@ class _BottomButtons extends StatelessWidget {
               child: _ActionButton(
                 icon: Icons.lightbulb_outline,
                 label: Strings.aiAssistSuggestionButton,
+                color: AppColors.primaryPink,
                 isEnabled: isEnabled,
                 onTap: onSuggestion,
               ),
@@ -202,27 +213,32 @@ class _BottomButtons extends StatelessWidget {
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
+  final Color color;
   final bool isEnabled;
   final VoidCallback onTap;
 
   const _ActionButton({
     required this.icon,
     required this.label,
+    required this.color,
     required this.isEnabled,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final activeColor = isEnabled ? color : Colors.grey.shade300;
+
     return GestureDetector(
       onTap: isEnabled ? onTap : null,
       child: Container(
         height: Dimens.x50,
         decoration: BoxDecoration(
-          color: isEnabled ? Colors.white : Colors.grey.shade100,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(Dimens.x12),
           border: Border.all(
-            color: isEnabled ? Colors.grey.shade300 : Colors.grey.shade200,
+            color: activeColor,
+            width: 1.5,
           ),
         ),
         child: Row(
@@ -231,7 +247,7 @@ class _ActionButton extends StatelessWidget {
             Icon(
               icon,
               size: Dimens.x20,
-              color: isEnabled ? Colors.grey.shade700 : Colors.grey.shade400,
+              color: activeColor,
             ),
             SizedBox(width: Dimens.x8),
             Text(
@@ -239,7 +255,7 @@ class _ActionButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: TextSizes.medium,
                 fontWeight: FontWeight.w500,
-                color: isEnabled ? Colors.grey.shade700 : Colors.grey.shade400,
+                color: activeColor,
               ),
             ),
           ],
