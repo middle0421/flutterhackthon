@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../correction/presentation/screens/correction_screen.dart';
@@ -8,15 +9,12 @@ import '../../../mbti_selection/presentation/providers/mbti_selection_provider.d
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
 
-  static const _primaryPink = Color(0xFFEC407A);
-  static const _primaryPurple = Color(0xFF7B1FA2);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedType = ref.watch(selectedLoveTypeProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.backgroundLight,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(Dimens.x24),
@@ -44,9 +42,7 @@ class HomeTab extends ConsumerWidget {
 
               // 相手の恋愛タイプカード
               _GradientCard(
-                gradient: const LinearGradient(
-                  colors: [_primaryPink, _primaryPurple],
-                ),
+                gradient: AppColors.primaryGradient,
                 icon: Icons.favorite,
                 title: '相手の恋愛タイプ',
                 subtitle: selectedType?.code ?? '未設定',
@@ -58,9 +54,7 @@ class HomeTab extends ConsumerWidget {
 
               // 脈あり診断カード
               _GradientCard(
-                gradient: const LinearGradient(
-                  colors: [_primaryPink, Color(0xFFE91E63)],
-                ),
+                gradient: AppColors.pinkGradient,
                 icon: Icons.chat_bubble,
                 title: '脈あり診断',
                 subtitle: 'LINE履歴を分析する',
@@ -73,7 +67,7 @@ class HomeTab extends ConsumerWidget {
               // 返信をAI添削カード
               _WhiteCard(
                 icon: Icons.edit,
-                iconColor: _primaryPurple,
+                iconColor: AppColors.primaryPurple,
                 title: '返信をAI添削',
                 subtitle: 'より良い印象に改善',
                 onTap: () {
@@ -89,7 +83,7 @@ class HomeTab extends ConsumerWidget {
               // AIに返事案を作ってもらうカード
               _WhiteCard(
                 icon: Icons.auto_awesome,
-                iconColor: _primaryPink,
+                iconColor: AppColors.primaryPink,
                 title: 'AIに返事案を作ってもらう',
                 subtitle: '最適な返信を提案',
                 onTap: () {
@@ -114,9 +108,7 @@ class HomeTab extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _SmallGradientCard(
-                      gradient: const LinearGradient(
-                        colors: [_primaryPink, Color(0xFFE91E63)],
-                      ),
+                      gradient: AppColors.pinkGradient,
                       icon: Icons.card_giftcard,
                       title: 'デートの誘い方',
                       onTap: () {},
@@ -125,9 +117,7 @@ class HomeTab extends ConsumerWidget {
                   SizedBox(width: Dimens.x16),
                   Expanded(
                     child: _SmallGradientCard(
-                      gradient: const LinearGradient(
-                        colors: [_primaryPurple, Color(0xFF9C27B0)],
-                      ),
+                      gradient: AppColors.purpleGradient,
                       icon: Icons.chat,
                       title: '会話のコツ',
                       onTap: () {},
@@ -234,13 +224,7 @@ class _WhiteCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(Dimens.x16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          boxShadow: AppDecorations.cardShadow,
         ),
         child: Row(
           children: [
