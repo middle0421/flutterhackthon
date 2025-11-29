@@ -52,7 +52,7 @@ class Strings {
   static const String aiAssistSuggestionLabel = '相手からのメッセージを入力してください';
   static const String aiAssistSuggestionDescription =
       '相手からのメッセージに対する返信案を作成します。自然で好印象な返し方を複数パターン提案します。';
-  static const String aiAssistSuggestionHint = '例：今日カフェ行ってきたよ！この写真見て😊';
+  static const String aiAssistSuggestionHint = '相手から届いたメッセージを入力してください';
   static const String aiAssistSuggestionSubmit = 'AIで分析する';
 
   // ========== 添削 ==========

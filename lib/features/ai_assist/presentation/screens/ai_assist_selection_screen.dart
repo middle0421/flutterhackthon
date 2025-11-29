@@ -74,7 +74,12 @@ class _AiAssistSelectionScreenState
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
-      appBar: const _AiAssistAppBar(),
+      appBar: _AiAssistAppBar(
+        currentMode: mode,
+        onModeChanged: (newMode) {
+          ref.read(aiAssistModeProvider.notifier).state = newMode;
+        },
+      ),
       body: Column(
         children: [
           Expanded(
@@ -83,15 +88,6 @@ class _AiAssistSelectionScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // モード切り替えトグル
-                  _ModeToggle(
-                    currentMode: mode,
-                    onModeChanged: (newMode) {
-                      ref.read(aiAssistModeProvider.notifier).state = newMode;
-                    },
-                  ),
-                  SizedBox(height: Dimens.x16),
-
                   // ラベル
                   Text(
                     mode == AiAssistMode.correction
@@ -143,7 +139,13 @@ class _AiAssistSelectionScreenState
 }
 
 class _AiAssistAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _AiAssistAppBar();
+  final AiAssistMode currentMode;
+  final ValueChanged<AiAssistMode> onModeChanged;
+
+  const _AiAssistAppBar({
+    required this.currentMode,
+    required this.onModeChanged,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1);
@@ -154,13 +156,11 @@ class _AiAssistAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: Colors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
-      title: Text(
-        Strings.aiAssistTitle,
-        style: TextStyle(
-          fontSize: TextSizes.large,
-          fontWeight: FontWeight.bold,
-          color: Colors.grey.shade800,
-        ),
+      centerTitle: false,
+      titleSpacing: Dimens.x16,
+      title: _ModeToggle(
+        currentMode: currentMode,
+        onModeChanged: onModeChanged,
       ),
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
@@ -183,23 +183,19 @@ class _ModeToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Expanded(
-          child: _ToggleButton(
-            icon: Icons.edit_outlined,
-            label: Strings.aiAssistTabCorrection,
-            color: AppColors.primaryPurple,
-            isSelected: currentMode == AiAssistMode.correction,
-            onTap: () => onModeChanged(AiAssistMode.correction),
-          ),
+        _ToggleButton(
+          icon: Icons.edit_outlined,
+          label: Strings.aiAssistTabCorrection,
+          color: AppColors.primaryPurple,
+          isSelected: currentMode == AiAssistMode.correction,
+          onTap: () => onModeChanged(AiAssistMode.correction),
         ),
-        Expanded(
-          child: _ToggleButton(
-            icon: Icons.lightbulb_outline,
-            label: Strings.aiAssistTabSuggestion,
-            color: AppColors.primaryPink,
-            isSelected: currentMode == AiAssistMode.suggestion,
-            onTap: () => onModeChanged(AiAssistMode.suggestion),
-          ),
+        _ToggleButton(
+          icon: Icons.lightbulb_outline,
+          label: Strings.aiAssistTabSuggestion,
+          color: AppColors.primaryPink,
+          isSelected: currentMode == AiAssistMode.suggestion,
+          onTap: () => onModeChanged(AiAssistMode.suggestion),
         ),
       ],
     );
@@ -233,15 +229,25 @@ class _ToggleButton extends StatelessWidget {
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
         ),
       ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isSelected ? color : Colors.transparent,
-        foregroundColor: isSelected ? Colors.white : Colors.grey.shade500,
-        elevation: isSelected ? 2 : 0,
-        shadowColor:
-            isSelected ? color.withValues(alpha: 0.5) : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Dimens.x28),
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(
+          isSelected ? color : Colors.transparent,
         ),
+        foregroundColor: WidgetStatePropertyAll(
+          isSelected ? Colors.white : Colors.grey.shade500,
+        ),
+        elevation: WidgetStatePropertyAll(isSelected ? 2.0 : 0.0),
+        shadowColor: WidgetStatePropertyAll(
+          isSelected ? color.withValues(alpha: 0.5) : Colors.transparent,
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(Dimens.x28),
+          ),
+        ),
+        splashFactory: NoSplash.splashFactory,
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+        animationDuration: Duration.zero,
       ),
     );
   }
