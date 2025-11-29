@@ -6,6 +6,7 @@ import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
 import '../../../mbti_selection/presentation/screens/mbti_selection_screen.dart';
+import 'diagnosis_result_screen.dart';
 
 // 自分のMBTI
 final yourMbtiProvider = StateProvider<LoveType?>((ref) => null);
@@ -112,7 +113,16 @@ class HomeTab extends ConsumerWidget {
           _SubmitButton(
             isEnabled: canSubmit,
             onTap: () {
-              // TODO: 分析画面へ遷移
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DiagnosisResultScreen(
+                    yourMbti: yourMbti!,
+                    partnerMbti: partnerMbti!,
+                    lineHistory: lineHistory,
+                  ),
+                ),
+              );
             },
           ),
         ],
