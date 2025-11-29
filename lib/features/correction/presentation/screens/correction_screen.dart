@@ -1,43 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../domain/models/correction_suggestion.dart';
+import '../providers/correction_provider.dart';
 
-// 添削提案のモデル
-class CorrectionSuggestion {
-  final String emoji;
-  final String title;
-  final String correctedMessage;
-  final List<String> tips;
-  final String? replyPrediction;
-
-  const CorrectionSuggestion({
-    required this.emoji,
-    required this.title,
-    required this.correctedMessage,
-    required this.tips,
-    this.replyPrediction,
-  });
-}
-
-// 画面の状態
-enum CorrectionState { input, loading, result }
-
-class CorrectionScreen extends StatefulWidget {
+class CorrectionScreen extends ConsumerStatefulWidget {
   final bool showBackButton;
 
   const CorrectionScreen({super.key, this.showBackButton = false});
 
   @override
-  State<CorrectionScreen> createState() => _CorrectionScreenState();
+  ConsumerState<CorrectionScreen> createState() => _CorrectionScreenState();
 }
 
-class _CorrectionScreenState extends State<CorrectionScreen> {
+class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
   final _controller = TextEditingController();
   bool _hasText = false;
-  CorrectionState _state = CorrectionState.input;
-  String _originalMessage = '';
-  List<CorrectionSuggestion> _suggestions = [];
 
   static const _primaryPink = Color(0xFFEC407A);
 
@@ -58,59 +38,16 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
     super.dispose();
   }
 
-  Future<void> _onSubmit() async {
+  void _onSubmit() {
     if (!_hasText) return;
-
-    setState(() {
-      _originalMessage = _controller.text.trim();
-      _state = CorrectionState.loading;
-    });
-
-    // モックのAI応答（実際はAPIを呼び出す）
-    await Future.delayed(const Duration(seconds: 2));
-
-    setState(() {
-      _suggestions = [
-        CorrectionSuggestion(
-          emoji: '😊',
-          title: '丁寧で好印象',
-          correctedMessage: '今週末もし予定が空いてたら、気になってる映画があるんだけど一緒に見に行かない？😊',
-          tips: [
-            '具体的な日時を提案することで、相手が予定を立てやすい',
-            '「暇だったら」→「予定が空いてたら」で丁寧な印象に',
-          ],
-          replyPrediction: 'いいね！何の映画？見たいって思ってたやつかな？😊',
-        ),
-        CorrectionSuggestion(
-          emoji: '✨',
-          title: '自然な誘い方',
-          correctedMessage: 'この前話してた映画、今週末やってるみたい！一緒に見に行きたいな',
-          tips: [
-            '以前の会話を引用することで自然な流れに',
-            '「見に行きたいな」で押し付けがましくない表現',
-          ],
-          replyPrediction: 'あ、覚えててくれたんだ！行きたい✨',
-        ),
-        CorrectionSuggestion(
-          emoji: '🥰',
-          title: '親しみやすい',
-          correctedMessage: '週末空いてる？気になってる映画あって、〇〇ちゃんと見たら楽しそうだなって思って😊',
-          tips: [
-            '相手の名前を入れることで特別感を演出',
-            '「楽しそう」とポジティブな期待を伝える',
-          ],
-          replyPrediction: '私と？嬉しい💕週末大丈夫だよ！',
-        ),
-      ];
-      _state = CorrectionState.result;
-    });
+    ref.read(correctionProvider.notifier).submitForCorrection(
+          _controller.text.trim(),
+        );
   }
 
-  void _editMessage() {
-    _controller.text = _originalMessage;
-    setState(() {
-      _state = CorrectionState.input;
-    });
+  void _editMessage(String originalMessage) {
+    _controller.text = originalMessage;
+    ref.read(correctionProvider.notifier).backToEdit();
   }
 
   void _copyToClipboard(String text) {
@@ -126,10 +63,12 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(correctionProvider);
+
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       appBar: _buildAppBar(),
-      body: _buildBody(),
+      body: _buildBody(state),
     );
   }
 
@@ -142,7 +81,10 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
           ? Padding(
               padding: EdgeInsets.all(Dimens.x8),
               child: GestureDetector(
-                onTap: () => Navigator.of(context).pop(),
+                onTap: () {
+                  ref.read(correctionProvider.notifier).reset();
+                  Navigator.of(context).pop();
+                },
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -182,14 +124,16 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
     );
   }
 
-  Widget _buildBody() {
-    switch (_state) {
-      case CorrectionState.input:
+  Widget _buildBody(CorrectionState state) {
+    switch (state.status) {
+      case CorrectionStatus.initial:
         return _buildInputState();
-      case CorrectionState.loading:
+      case CorrectionStatus.loading:
         return _buildLoadingState();
-      case CorrectionState.result:
-        return _buildResultState();
+      case CorrectionStatus.success:
+        return _buildResultState(state);
+      case CorrectionStatus.error:
+        return _buildErrorState(state);
     }
   }
 
@@ -251,8 +195,10 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
               child: ElevatedButton(
                 onPressed: _hasText ? _onSubmit : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _hasText ? _primaryPink : Colors.grey.shade300,
-                  foregroundColor: _hasText ? Colors.white : Colors.grey.shade500,
+                  backgroundColor:
+                      _hasText ? _primaryPink : Colors.grey.shade300,
+                  foregroundColor:
+                      _hasText ? Colors.white : Colors.grey.shade500,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(Dimens.x32),
                   ),
@@ -318,7 +264,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
     );
   }
 
-  Widget _buildResultState() {
+  Widget _buildResultState(CorrectionState state) {
     return SingleChildScrollView(
       padding: EdgeInsets.all(Dimens.x24),
       child: Column(
@@ -326,7 +272,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
         children: [
           // 元のメッセージ
           GestureDetector(
-            onTap: _editMessage,
+            onTap: () => _editMessage(state.originalMessage),
             child: Container(
               width: double.infinity,
               padding: EdgeInsets.all(Dimens.x16),
@@ -345,7 +291,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _originalMessage,
+                    state.originalMessage,
                     style: TextStyle(
                       fontSize: TextSizes.medium,
                       color: Colors.grey.shade800,
@@ -374,7 +320,7 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
               ),
               SizedBox(width: Dimens.x8),
               Text(
-                '${_suggestions.length}パターンの改善案を考えました',
+                '${state.suggestions.length}パターンの改善案を考えました',
                 style: TextStyle(
                   fontSize: TextSizes.medium,
                   fontWeight: FontWeight.w600,
@@ -386,11 +332,61 @@ class _CorrectionScreenState extends State<CorrectionScreen> {
           SizedBox(height: Dimens.x16),
 
           // 提案カード
-          ..._suggestions.map((suggestion) => _SuggestionCard(
+          ...state.suggestions.map((suggestion) => _SuggestionCard(
                 suggestion: suggestion,
                 onCopy: () => _copyToClipboard(suggestion.correctedMessage),
               )),
         ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(CorrectionState state) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(Dimens.x24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: Colors.red.shade300,
+            ),
+            SizedBox(height: Dimens.x16),
+            Text(
+              'エラーが発生しました',
+              style: TextStyle(
+                fontSize: TextSizes.large,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey.shade800,
+              ),
+            ),
+            SizedBox(height: Dimens.x8),
+            Text(
+              state.errorMessage ?? '再度お試しください',
+              style: TextStyle(
+                fontSize: TextSizes.small,
+                color: Colors.grey.shade500,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: Dimens.x24),
+            ElevatedButton(
+              onPressed: () {
+                ref.read(correctionProvider.notifier).backToEdit();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _primaryPink,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Dimens.x32),
+                ),
+              ),
+              child: const Text('戻る'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -523,8 +519,8 @@ class _SuggestionCard extends StatelessWidget {
                 ),
               )),
 
-          // 返信予測
-          if (suggestion.replyPrediction != null) ...[
+          // 返信予測（3パターン）
+          if (suggestion.replyPredictions.isNotEmpty) ...[
             SizedBox(height: Dimens.x8),
             Container(
               width: double.infinity,
@@ -543,15 +539,41 @@ class _SuggestionCard extends StatelessWidget {
                       color: Colors.grey.shade500,
                     ),
                   ),
-                  SizedBox(height: Dimens.x4),
-                  Text(
-                    suggestion.replyPrediction!,
-                    style: TextStyle(
-                      fontSize: TextSizes.small,
-                      color: Colors.grey.shade700,
-                      height: 1.4,
-                    ),
-                  ),
+                  SizedBox(height: Dimens.x8),
+                  ...suggestion.replyPredictions.asMap().entries.map((entry) {
+                    final index = entry.key;
+                    final prediction = entry.value;
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index < suggestion.replyPredictions.length - 1
+                            ? Dimens.x8
+                            : 0,
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${index + 1}. ',
+                            style: TextStyle(
+                              fontSize: TextSizes.small,
+                              color: _primaryPink,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Expanded(
+                            child: Text(
+                              prediction,
+                              style: TextStyle(
+                                fontSize: TextSizes.small,
+                                color: Colors.grey.shade700,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
                 ],
               ),
             ),
