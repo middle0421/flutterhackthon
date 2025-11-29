@@ -6,6 +6,7 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../../core/widgets/loading_state.dart';
+import 'analysis_result_screen.dart';
 
 // 入力モード
 enum InputMode { file, text }
@@ -29,7 +30,9 @@ class SelectedFile {
 final inputModeProvider = StateProvider<InputMode>((ref) => InputMode.file);
 final selectedFileProvider = StateProvider<SelectedFile?>((ref) => null);
 final textInputProvider = StateProvider<String>((ref) => '');
-final analysisStatusProvider = StateProvider<AnalysisStatus>((ref) => AnalysisStatus.initial);
+final analysisStatusProvider = StateProvider<AnalysisStatus>(
+  (ref) => AnalysisStatus.initial,
+);
 
 class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
@@ -51,23 +54,34 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
   Widget build(BuildContext context) {
     final analysisStatus = ref.watch(analysisStatusProvider);
 
+    // 結果画面は別のScaffoldを使用
+    if (analysisStatus == AnalysisStatus.success) {
+      return AnalysisResultScreen(onNewAnalysis: _onNewAnalysis);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: const _AnalysisAppBar(),
       body: switch (analysisStatus) {
         AnalysisStatus.loading => LoadingState.pink(
-            title: Strings.analysisLoading,
-            subtitle: Strings.analysisLoadingSubtitle,
-          ),
-        AnalysisStatus.success => const SizedBox.shrink(), // TODO: 結果画面
+          title: Strings.analysisLoading,
+          subtitle: Strings.analysisLoadingSubtitle,
+        ),
         AnalysisStatus.error => const SizedBox.shrink(), // TODO: エラー画面
-        AnalysisStatus.initial => _InputBody(
-            textController: _textController,
-            onPickFile: () => _pickFile(context),
-            onAnalyze: _onAnalyze,
-          ),
+        _ => _InputBody(
+          textController: _textController,
+          onPickFile: () => _pickFile(context),
+          onAnalyze: _onAnalyze,
+        ),
       },
     );
+  }
+
+  void _onNewAnalysis() {
+    ref.read(analysisStatusProvider.notifier).state = AnalysisStatus.initial;
+    ref.read(selectedFileProvider.notifier).state = null;
+    ref.read(textInputProvider.notifier).state = '';
+    _textController.clear();
   }
 
   void _onAnalyze() {
@@ -75,10 +89,11 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
     ref.read(analysisStatusProvider.notifier).state = AnalysisStatus.loading;
 
     // TODO: 実際の分析処理を実装
-    // 今はデモ用に2秒後に初期状態に戻す
+    // 今はデモ用に2秒後に結果画面へ
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
-        ref.read(analysisStatusProvider.notifier).state = AnalysisStatus.initial;
+        ref.read(analysisStatusProvider.notifier).state =
+            AnalysisStatus.success;
       }
     });
   }
@@ -137,9 +152,10 @@ class _InputBody extends ConsumerWidget {
     final selectedFile = ref.watch(selectedFileProvider);
     final textInput = ref.watch(textInputProvider);
 
-    final hasContent = inputMode == InputMode.file
-        ? selectedFile != null
-        : textInput.trim().isNotEmpty;
+    final hasContent =
+        inputMode == InputMode.file
+            ? selectedFile != null
+            : textInput.trim().isNotEmpty;
 
     return Column(
       children: [
@@ -175,10 +191,7 @@ class _InputBody extends ConsumerWidget {
             ),
           ),
         ),
-        _AnalyzeButton(
-          isEnabled: hasContent,
-          onTap: onAnalyze,
-        ),
+        _AnalyzeButton(isEnabled: hasContent, onTap: onAnalyze),
       ],
     );
   }
@@ -317,10 +330,7 @@ class _FileInputArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (selectedFile != null) {
-      return _FileSelectedCard(
-        file: selectedFile!,
-        onRemove: onRemoveFile,
-      );
+      return _FileSelectedCard(file: selectedFile!, onRemove: onRemoveFile);
     }
     return _FileUploadArea(onTap: onPickFile);
   }
@@ -341,10 +351,7 @@ class _FileUploadArea extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(Dimens.x16),
-          border: Border.all(
-            color: Colors.grey.shade300,
-            width: 1,
-          ),
+          border: Border.all(color: Colors.grey.shade300, width: 1),
         ),
         child: Column(
           children: [
@@ -389,10 +396,7 @@ class _FileSelectedCard extends StatelessWidget {
   final SelectedFile file;
   final VoidCallback onRemove;
 
-  const _FileSelectedCard({
-    required this.file,
-    required this.onRemove,
-  });
+  const _FileSelectedCard({required this.file, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -402,10 +406,7 @@ class _FileSelectedCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
-        border: Border.all(
-          color: AppColors.primaryPink,
-          width: 1.5,
-        ),
+        border: Border.all(color: AppColors.primaryPink, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,10 +491,7 @@ class _TextInputArea extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
 
-  const _TextInputArea({
-    required this.controller,
-    required this.onChanged,
-  });
+  const _TextInputArea({required this.controller, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -532,10 +530,7 @@ class _AnalyzeButton extends StatelessWidget {
   final bool isEnabled;
   final VoidCallback onTap;
 
-  const _AnalyzeButton({
-    required this.isEnabled,
-    required this.onTap,
-  });
+  const _AnalyzeButton({required this.isEnabled, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -547,10 +542,7 @@ class _AnalyzeButton extends StatelessWidget {
           height: Dimens.x50,
           child: ElevatedButton.icon(
             onPressed: isEnabled ? onTap : null,
-            icon: Icon(
-              Icons.bar_chart,
-              size: Dimens.x24,
-            ),
+            icon: Icon(Icons.bar_chart, size: Dimens.x24),
             label: Text(
               Strings.analysisButton,
               style: TextStyle(
