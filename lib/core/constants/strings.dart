@@ -35,15 +35,15 @@ class Strings {
   // ========== ナビゲーション ==========
   static const String navHome = 'ホーム';
   static const String navAiAssist = '添削・提案';
+  static const String navAnalysis = '分析';
   static const String navSettings = '設定';
 
-  // ========== AI添削・提案選択 ==========
+  // ========== AI添削・提案 ==========
   static const String aiAssistTitle = '添削・提案';
-  static const String aiAssistSubtitle = 'どちらの機能を使いますか？';
-  static const String aiAssistCorrectionTitle = '返信の添削';
-  static const String aiAssistCorrectionSubtitle = '送りたいメッセージをより良く改善';
-  static const String aiAssistSuggestionTitle = '返信の提案';
-  static const String aiAssistSuggestionSubtitle = '相手のメッセージに対する返信案を作成';
+  static const String aiAssistInputLabel = 'メッセージを入力してください';
+  static const String aiAssistInputHint = '例：今日暇だったら映画でも見に行かない？';
+  static const String aiAssistCorrectionButton = '添削';
+  static const String aiAssistSuggestionButton = '提案';
 
   // ========== 添削 ==========
   static const String correctionTitle = '返信の添削';
