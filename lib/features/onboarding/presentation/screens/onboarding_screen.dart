@@ -75,7 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   },
                   itemBuilder: (context, index) {
                     return Center(
-                      child: _buildIconCard(onboardingPages[index]),
+                      child: _IconCard(page: onboardingPages[index]),
                     );
                   },
                 ),
@@ -120,7 +120,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(
                             onboardingPages.length,
-                            (index) => _buildDot(index == currentIndex),
+                            (index) => _DotIndicator(isActive: index == currentIndex),
                           ),
                         ),
                       ),
@@ -166,7 +166,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildIconCard(OnboardingPage page) {
+}
+
+class _IconCard extends StatelessWidget {
+  final OnboardingPage page;
+
+  const _IconCard({required this.page});
+
+  @override
+  Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -200,8 +208,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ],
     );
   }
+}
 
-  Widget _buildDot(bool isActive) {
+class _DotIndicator extends StatelessWidget {
+  final bool isActive;
+
+  const _DotIndicator({required this.isActive});
+
+  @override
+  Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       margin: EdgeInsets.symmetric(horizontal: Dimens.x4),
