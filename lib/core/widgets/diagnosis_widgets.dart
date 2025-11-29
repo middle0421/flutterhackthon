@@ -148,7 +148,10 @@ class DiagnosisScoreCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.all(Dimens.x24),
-      padding: EdgeInsets.all(Dimens.x24),
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimens.x12,
+        vertical: Dimens.x24,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
@@ -164,18 +167,22 @@ class DiagnosisScoreCard extends StatelessWidget {
         children: [
           // 二人のタイプ表示
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _TypeBadge(type: yourMbti, label: 'あなた'),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
+              Expanded(child: _TypeCard(type: yourMbti, label: 'あなた')),
+              Container(
+                width: Dimens.x40,
+                height: Dimens.x40,
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  shape: BoxShape.circle,
+                ),
                 child: Icon(
                   Icons.favorite,
-                  color: AppColors.primaryPink,
-                  size: Dimens.x32,
+                  color: Colors.white,
+                  size: Dimens.x24,
                 ),
               ),
-              _TypeBadge(type: partnerMbti, label: '相手'),
+              Expanded(child: _TypeCard(type: partnerMbti, label: '相手')),
             ],
           ),
           SizedBox(height: Dimens.x24),
@@ -216,46 +223,62 @@ class DiagnosisScoreCard extends StatelessWidget {
   }
 }
 
-class _TypeBadge extends StatelessWidget {
+class _TypeCard extends StatelessWidget {
   final LoveType type;
   final String label;
 
-  const _TypeBadge({
+  const _TypeCard({
     required this.type,
     required this.label,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: Dimens.x16,
-            vertical: Dimens.x8,
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x4),
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimens.x8,
+        vertical: Dimens.x16,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.primaryPink.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(Dimens.x12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            type.emoji,
+            style: TextStyle(fontSize: 32),
           ),
-          decoration: BoxDecoration(
-            color: AppColors.primaryPink.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(Dimens.x12),
+          SizedBox(height: Dimens.x8),
+          Text(
+            type.name,
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey.shade800,
+            ),
+            textAlign: TextAlign.center,
           ),
-          child: Text(
+          SizedBox(height: Dimens.x4),
+          Text(
             type.code,
             style: TextStyle(
-              fontSize: TextSizes.large,
-              fontWeight: FontWeight.bold,
+              fontSize: TextSizes.small,
+              fontWeight: FontWeight.w600,
               color: AppColors.primaryPink,
             ),
           ),
-        ),
-        SizedBox(height: Dimens.x4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: TextSizes.small,
-            color: Colors.grey.shade600,
+          SizedBox(height: Dimens.x8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: TextSizes.small,
+              color: Colors.grey.shade500,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
