@@ -63,10 +63,11 @@ class HomeTab extends ConsumerWidget {
                       final result = await Navigator.push<LoveType>(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => LoveTypeSelectionScreen(
-                            title: Strings.homeYourMbti,
-                            initialSelection: yourMbti,
-                          ),
+                          builder:
+                              (_) => LoveTypeSelectionScreen(
+                                title: Strings.homeYourMbti,
+                                initialSelection: yourMbti,
+                              ),
                         ),
                       );
                       if (result != null) {
@@ -85,10 +86,11 @@ class HomeTab extends ConsumerWidget {
                       final result = await Navigator.push<LoveType>(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => LoveTypeSelectionScreen(
-                            title: Strings.homePartnerMbti,
-                            initialSelection: partnerMbti,
-                          ),
+                          builder:
+                              (_) => LoveTypeSelectionScreen(
+                                title: Strings.homePartnerMbti,
+                                initialSelection: partnerMbti,
+                              ),
                         ),
                       );
                       if (result != null) {
@@ -181,35 +183,56 @@ class _MbtiSelector extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(Dimens.x16),
               border: Border.all(
-                color: selectedType != null
-                    ? AppColors.primaryPink
-                    : Colors.grey.shade200,
+                color:
+                    selectedType != null
+                        ? AppColors.primaryPink
+                        : Colors.grey.shade200,
                 width: selectedType != null ? 2 : 1,
               ),
             ),
             child: Row(
               children: [
+                if (selectedType != null) ...[
+                  // 絵文字
+                  Text(
+                    selectedType!.emoji,
+                    style: const TextStyle(fontSize: 28),
+                  ),
+                  SizedBox(width: Dimens.x12),
+                ],
                 Expanded(
-                  child: selectedType != null
-                      ? Text(
-                          '${selectedType!.code} - ${selectedType!.name}',
-                          style: TextStyle(
-                            fontSize: TextSizes.medium,
-                            color: Colors.grey.shade800,
+                  child:
+                      selectedType != null
+                          ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                selectedType!.name,
+                                style: TextStyle(
+                                  fontSize: TextSizes.medium,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.grey.shade800,
+                                ),
+                              ),
+                              Text(
+                                selectedType!.code,
+                                style: TextStyle(
+                                  fontSize: TextSizes.small,
+                                  color: Colors.grey.shade500,
+                                ),
+                              ),
+                            ],
+                          )
+                          : Text(
+                            hint,
+                            style: TextStyle(
+                              fontSize: TextSizes.medium,
+                              color: Colors.grey.shade400,
+                            ),
                           ),
-                        )
-                      : Text(
-                          hint,
-                          style: TextStyle(
-                            fontSize: TextSizes.medium,
-                            color: Colors.grey.shade400,
-                          ),
-                        ),
                 ),
-                Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Colors.grey.shade400,
-                ),
+                Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade400),
               ],
             ),
           ),
