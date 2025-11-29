@@ -31,10 +31,4 @@ class Strings {
   // ========== LoveType選択 ==========
   static const String loveTypeTitle = '相手のLoveTypeを設定';
   static const String loveTypeSubtitle = '気になる人のタイプを選択してください';
-
-  // ========== チャット ==========
-  static const String chatTitle = 'AI Chat';
-  static const String chatInputHint = 'メッセージを入力...';
-  static const String chatError = 'エラーが発生しました';
-  static const String chatThinking = '考え中...';
 }
