@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/correction_suggestion.dart';
@@ -18,8 +19,6 @@ class CorrectionScreen extends ConsumerStatefulWidget {
 class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
   final _controller = TextEditingController();
   bool _hasText = false;
-
-  static const _primaryPink = Color(0xFFEC407A);
 
   @override
   void initState() {
@@ -56,7 +55,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
       SnackBar(
         content: const Text('コピーしました'),
         duration: const Duration(seconds: 1),
-        backgroundColor: _primaryPink,
+        backgroundColor: AppColors.primaryPink,
       ),
     );
   }
@@ -66,7 +65,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
     final state = ref.watch(correctionProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.backgroundLight,
       appBar: _buildAppBar(),
       body: _buildBody(state),
     );
@@ -89,13 +88,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    boxShadow: AppDecorations.buttonShadow,
                   ),
                   child: Icon(
                     Icons.arrow_back,
@@ -118,7 +111,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
         preferredSize: const Size.fromHeight(1),
         child: Container(
           height: 1,
-          color: _primaryPink.withValues(alpha: 0.3),
+          color: AppColors.primaryPink.withValues(alpha: 0.3),
         ),
       ),
     );
@@ -160,7 +153,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(Dimens.x16),
                     border: Border.all(
-                      color: _primaryPink.withValues(alpha: 0.5),
+                      color: AppColors.primaryPink.withValues(alpha: 0.5),
                       width: 2,
                     ),
                   ),
@@ -196,7 +189,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 onPressed: _hasText ? _onSubmit : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
-                      _hasText ? _primaryPink : Colors.grey.shade300,
+                      _hasText ? AppColors.primaryPink : Colors.grey.shade300,
                   foregroundColor:
                       _hasText ? Colors.white : Colors.grey.shade500,
                   shape: RoundedRectangleBorder(
@@ -228,7 +221,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: _primaryPink.withValues(alpha: 0.1),
+              color: AppColors.primaryPink.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(Dimens.x24),
             ),
             child: Center(
@@ -237,7 +230,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 height: 40,
                 child: CircularProgressIndicator(
                   strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(_primaryPink),
+                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryPink),
                 ),
               ),
             ),
@@ -279,13 +272,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(Dimens.x16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                boxShadow: AppDecorations.cardShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,7 +289,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                     'タップして編集',
                     style: TextStyle(
                       fontSize: TextSizes.small,
-                      color: _primaryPink,
+                      color: AppColors.primaryPink,
                     ),
                   ),
                 ],
@@ -377,7 +364,7 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
                 ref.read(correctionProvider.notifier).backToEdit();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: _primaryPink,
+                backgroundColor: AppColors.primaryPink,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(Dimens.x32),
@@ -401,8 +388,6 @@ class _SuggestionCard extends StatelessWidget {
     required this.onCopy,
   });
 
-  static const _primaryPink = Color(0xFFEC407A);
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -411,13 +396,7 @@ class _SuggestionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        boxShadow: AppDecorations.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -447,7 +426,7 @@ class _SuggestionCard extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(Dimens.x16),
             decoration: BoxDecoration(
-              color: _primaryPink.withValues(alpha: 0.08),
+              color: AppColors.primaryPink.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(Dimens.x12),
             ),
             child: Column(
@@ -470,14 +449,14 @@ class _SuggestionCard extends StatelessWidget {
                       Icon(
                         Icons.copy,
                         size: Dimens.x16,
-                        color: _primaryPink,
+                        color: AppColors.primaryPink,
                       ),
                       SizedBox(width: Dimens.x4),
                       Text(
                         'コピー',
                         style: TextStyle(
                           fontSize: TextSizes.small,
-                          color: _primaryPink,
+                          color: AppColors.primaryPink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -500,7 +479,7 @@ class _SuggestionCard extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                        color: _primaryPink,
+                        color: AppColors.primaryPink,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -556,7 +535,7 @@ class _SuggestionCard extends StatelessWidget {
                             '${index + 1}. ',
                             style: TextStyle(
                               fontSize: TextSizes.small,
-                              color: _primaryPink,
+                              color: AppColors.primaryPink,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
