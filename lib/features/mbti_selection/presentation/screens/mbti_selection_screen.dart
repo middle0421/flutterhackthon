@@ -6,18 +6,52 @@ import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/mbti_type.dart';
 import '../providers/mbti_selection_provider.dart';
 
-class LoveTypeSelectionScreen extends ConsumerWidget {
-  final VoidCallback onComplete;
+class LoveTypeSelectionScreen extends ConsumerStatefulWidget {
+  final String title;
+  final LoveType? initialSelection;
 
-  const LoveTypeSelectionScreen({super.key, required this.onComplete});
+  const LoveTypeSelectionScreen({
+    super.key,
+    required this.title,
+    this.initialSelection,
+  });
 
   static const _primaryPink = Color(0xFFEC407A);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final selectedType = ref.watch(selectedLoveTypeProvider);
+  ConsumerState<LoveTypeSelectionScreen> createState() =>
+      _LoveTypeSelectionScreenState();
+}
 
+class _LoveTypeSelectionScreenState
+    extends ConsumerState<LoveTypeSelectionScreen> {
+  LoveType? _selectedType;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.initialSelection;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFCE4EC),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          widget.title,
+          style: TextStyle(
+            fontSize: TextSizes.large,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey.shade800,
+          ),
+        ),
+      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -35,17 +69,7 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: Dimens.x32),
-                // タイトル
-                Text(
-                  Strings.loveTypeTitle,
-                  style: TextStyle(
-                    fontSize: TextSizes.large,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.grey.shade800,
-                  ),
-                ),
-                SizedBox(height: Dimens.x8),
+                SizedBox(height: Dimens.x16),
                 // サブタイトル
                 Text(
                   Strings.loveTypeSubtitle,
@@ -69,13 +93,12 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                     itemCount: loveTypes.length,
                     itemBuilder: (context, index) {
                       final type = loveTypes[index];
-                      final isSelected = selectedType?.code == type.code;
+                      final isSelected = _selectedType?.code == type.code;
                       return _LoveTypeCard(
                         type: type,
                         isSelected: isSelected,
                         onTap: () {
-                          ref.read(selectedLoveTypeProvider.notifier).state =
-                              type;
+                          setState(() => _selectedType = type);
                         },
                       );
                     },
@@ -83,9 +106,9 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                 ),
 
                 // 選択中のタイプ説明カード
-                if (selectedType != null) ...[
+                if (_selectedType != null) ...[
                   SizedBox(height: Dimens.x16),
-                  _LoveTypeDescriptionCard(type: selectedType),
+                  _LoveTypeDescriptionCard(type: _selectedType!),
                 ],
 
                 SizedBox(height: Dimens.x16),
@@ -95,16 +118,16 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                   width: double.infinity,
                   height: Dimens.x50,
                   child: ElevatedButton(
-                    onPressed: selectedType != null ? onComplete : null,
+                    onPressed: _selectedType != null
+                        ? () => Navigator.pop(context, _selectedType)
+                        : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          selectedType != null
-                              ? _primaryPink
-                              : Colors.grey.shade300,
-                      foregroundColor:
-                          selectedType != null
-                              ? Colors.white
-                              : Colors.grey.shade500,
+                      backgroundColor: _selectedType != null
+                          ? LoveTypeSelectionScreen._primaryPink
+                          : Colors.grey.shade300,
+                      foregroundColor: _selectedType != null
+                          ? Colors.white
+                          : Colors.grey.shade500,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(Dimens.x32),
                       ),

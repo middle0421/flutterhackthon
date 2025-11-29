@@ -5,6 +5,7 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
+import '../../../mbti_selection/presentation/screens/mbti_selection_screen.dart';
 
 // 自分のMBTI
 final yourMbtiProvider = StateProvider<LoveType?>((ref) => null);
@@ -53,23 +54,45 @@ class HomeTab extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // あなたの恋愛MBTI
-                  _MbtiDropdown(
+                  _MbtiSelector(
                     label: Strings.homeYourMbti,
                     hint: Strings.homeYourMbtiHint,
                     selectedType: yourMbti,
-                    onChanged: (type) {
-                      ref.read(yourMbtiProvider.notifier).state = type;
+                    onTap: () async {
+                      final result = await Navigator.push<LoveType>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => LoveTypeSelectionScreen(
+                            title: Strings.homeYourMbti,
+                            initialSelection: yourMbti,
+                          ),
+                        ),
+                      );
+                      if (result != null) {
+                        ref.read(yourMbtiProvider.notifier).state = result;
+                      }
                     },
                   ),
                   SizedBox(height: Dimens.x24),
 
                   // 相手の恋愛MBTI
-                  _MbtiDropdown(
+                  _MbtiSelector(
                     label: Strings.homePartnerMbti,
                     hint: Strings.homePartnerMbtiHint,
                     selectedType: partnerMbti,
-                    onChanged: (type) {
-                      ref.read(partnerMbtiProvider.notifier).state = type;
+                    onTap: () async {
+                      final result = await Navigator.push<LoveType>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => LoveTypeSelectionScreen(
+                            title: Strings.homePartnerMbti,
+                            initialSelection: partnerMbti,
+                          ),
+                        ),
+                      );
+                      if (result != null) {
+                        ref.read(partnerMbtiProvider.notifier).state = result;
+                      }
                     },
                   ),
                   SizedBox(height: Dimens.x24),
@@ -98,17 +121,17 @@ class HomeTab extends ConsumerWidget {
   }
 }
 
-class _MbtiDropdown extends StatelessWidget {
+class _MbtiSelector extends StatelessWidget {
   final String label;
   final String hint;
   final LoveType? selectedType;
-  final ValueChanged<LoveType?> onChanged;
+  final VoidCallback onTap;
 
-  const _MbtiDropdown({
+  const _MbtiSelector({
     required this.label,
     required this.hint,
     required this.selectedType,
-    required this.onChanged,
+    required this.onTap,
   });
 
   @override
@@ -137,101 +160,47 @@ class _MbtiDropdown extends StatelessWidget {
           ],
         ),
         SizedBox(height: Dimens.x8),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(Dimens.x16),
-            border: Border.all(
-              color:
-                  selectedType != null
-                      ? AppColors.primaryPink
-                      : Colors.grey.shade200,
-              width: selectedType != null ? 2 : 1,
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: Dimens.x16,
+              vertical: Dimens.x16,
             ),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<LoveType>(
-              value: selectedType,
-              hint: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
-                child: Text(
-                  hint,
-                  style: TextStyle(
-                    fontSize: TextSizes.medium,
-                    color: Colors.grey.shade400,
-                  ),
-                ),
-              ),
-              isExpanded: true,
-              icon: Padding(
-                padding: EdgeInsets.only(right: Dimens.x16),
-                child: Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Colors.grey.shade400,
-                ),
-              ),
-              padding: EdgeInsets.symmetric(vertical: Dimens.x4),
+            decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(Dimens.x16),
-              items:
-                  loveTypes.map((type) {
-                    return DropdownMenuItem<LoveType>(
-                      value: type,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
-                        child: Row(
-                          children: [
-                            Icon(
-                              type.icon,
-                              size: Dimens.x20,
-                              color: AppColors.primaryPink,
-                            ),
-                            SizedBox(width: Dimens.x12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${type.code} - ${type.name}',
-                                    style: TextStyle(
-                                      fontSize: TextSizes.medium,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey.shade800,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-              selectedItemBuilder: (context) {
-                return loveTypes.map((type) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
-                    child: Row(
-                      children: [
-                        Icon(
-                          type.icon,
-                          size: Dimens.x20,
-                          color: AppColors.primaryPink,
-                        ),
-                        SizedBox(width: Dimens.x12),
-                        Text(
-                          '${type.code} - ${type.name}',
+              border: Border.all(
+                color: selectedType != null
+                    ? AppColors.primaryPink
+                    : Colors.grey.shade200,
+                width: selectedType != null ? 2 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: selectedType != null
+                      ? Text(
+                          '${selectedType!.code} - ${selectedType!.name}',
                           style: TextStyle(
                             fontSize: TextSizes.medium,
                             color: Colors.grey.shade800,
                           ),
+                        )
+                      : Text(
+                          hint,
+                          style: TextStyle(
+                            fontSize: TextSizes.medium,
+                            color: Colors.grey.shade400,
+                          ),
                         ),
-                      ],
-                    ),
-                  );
-                }).toList();
-              },
-              onChanged: onChanged,
+                ),
+                Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.grey.shade400,
+                ),
+              ],
             ),
           ),
         ),

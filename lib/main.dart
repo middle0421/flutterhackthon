@@ -3,7 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'features/home/presentation/screens/main_screen.dart';
-import 'features/mbti_selection/presentation/screens/mbti_selection_screen.dart' show LoveTypeSelectionScreen;
+import 'features/onboarding/presentation/screens/mbti_onboarding_flow.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/onboarding/presentation/providers/onboarding_provider.dart';
 
@@ -15,11 +15,7 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove('onboarding_completed');
 
-  runApp(
-    const ProviderScope(
-      child: MyApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -42,7 +38,9 @@ class MyApp extends StatelessWidget {
 // アプリのフロー状態
 enum AppFlowState { onboarding, mbtiSelection, home }
 
-final appFlowProvider = StateProvider<AppFlowState>((ref) => AppFlowState.onboarding);
+final appFlowProvider = StateProvider<AppFlowState>(
+  (ref) => AppFlowState.onboarding,
+);
 
 class AppStartup extends ConsumerWidget {
   const AppStartup({super.key});
@@ -64,11 +62,12 @@ class AppStartup extends ConsumerWidget {
           case AppFlowState.onboarding:
             return OnboardingScreen(
               onComplete: () {
-                ref.read(appFlowProvider.notifier).state = AppFlowState.mbtiSelection;
+                ref.read(appFlowProvider.notifier).state =
+                    AppFlowState.mbtiSelection;
               },
             );
           case AppFlowState.mbtiSelection:
-            return LoveTypeSelectionScreen(
+            return MbtiOnboardingFlow(
               onComplete: () async {
                 await ref.read(onboardingRepositoryProvider).setCompleted();
                 ref.read(appFlowProvider.notifier).state = AppFlowState.home;
@@ -78,9 +77,9 @@ class AppStartup extends ConsumerWidget {
             return const MainScreen();
         }
       },
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading:
+          () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (_, __) => const MainScreen(),
     );
   }
