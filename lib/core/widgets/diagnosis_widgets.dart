@@ -126,6 +126,8 @@ class DiagnosisResultContent extends StatelessWidget {
         children: [
           DiagnosisScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
           DiagnosisCompatibilityCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
+          SizedBox(height: Dimens.x16),
+          DiagnosisApproachCard(partnerMbti: partnerMbti),
           SizedBox(height: Dimens.x24),
         ],
       ),
@@ -147,9 +149,12 @@ class DiagnosisScoreCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(Dimens.x24),
+      margin: EdgeInsets.symmetric(
+        horizontal: Dimens.x16,
+        vertical: Dimens.x24,
+      ),
       padding: EdgeInsets.symmetric(
-        horizontal: Dimens.x12,
+        horizontal: Dimens.x8,
         vertical: Dimens.x24,
       ),
       decoration: BoxDecoration(
@@ -235,9 +240,9 @@ class _TypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: Dimens.x4),
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x2),
       padding: EdgeInsets.symmetric(
-        horizontal: Dimens.x8,
+        horizontal: Dimens.x4,
         vertical: Dimens.x16,
       ),
       decoration: BoxDecoration(
@@ -297,7 +302,7 @@ class DiagnosisCompatibilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: Dimens.x24),
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
       padding: EdgeInsets.all(Dimens.x24),
       decoration: BoxDecoration(
         gradient: AppColors.primaryGradient,
@@ -372,6 +377,136 @@ class _AdviceItem extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// おすすめアプローチカード
+class DiagnosisApproachCard extends StatelessWidget {
+  final LoveType partnerMbti;
+
+  const DiagnosisApproachCard({
+    super.key,
+    required this.partnerMbti,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
+      padding: EdgeInsets.all(Dimens.x24),
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(Dimens.x16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome, color: Colors.white, size: Dimens.x24),
+              SizedBox(width: Dimens.x8),
+              Text(
+                'おすすめアプローチ',
+                style: TextStyle(
+                  fontSize: TextSizes.large,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: Dimens.x16),
+          _ApproachItem(
+            number: 1,
+            title: '具体的な日程を提案する',
+            description: '${partnerMbti.name}は計画的なアプローチを好みます',
+          ),
+          SizedBox(height: Dimens.x12),
+          _ApproachItem(
+            number: 2,
+            title: '誠実なコミュニケーション',
+            description: '素直な気持ちを丁寧に伝えましょう',
+          ),
+          SizedBox(height: Dimens.x12),
+          _ApproachItem(
+            number: 3,
+            title: '信頼関係を築く',
+            description: '焦らず、着実に関係を深めていきましょう',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ApproachItem extends StatelessWidget {
+  final int number;
+  final String title;
+  final String description;
+
+  const _ApproachItem({
+    required this.number,
+    required this.title,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimens.x16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(Dimens.x12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: Dimens.x28,
+            height: Dimens.x28,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                '$number',
+                style: TextStyle(
+                  fontSize: TextSizes.medium,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: Dimens.x12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: TextSizes.medium,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: Dimens.x4),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: TextSizes.small,
+                    color: Colors.white.withValues(alpha: 0.9),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
