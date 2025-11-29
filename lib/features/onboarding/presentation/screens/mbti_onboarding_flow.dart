@@ -5,6 +5,8 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../../core/widgets/diagnosis_widgets.dart';
+import '../../../home/data/diagnosis_repository.dart';
+import '../../../home/domain/models/diagnosis_result.dart';
 import '../../../home/presentation/screens/home_tab.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
 
@@ -355,7 +357,7 @@ class _LoadingStep extends StatelessWidget {
 }
 
 // 結果画面
-class _ResultStep extends StatelessWidget {
+class _ResultStep extends StatefulWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
   final VoidCallback onComplete;
@@ -367,7 +369,105 @@ class _ResultStep extends StatelessWidget {
   });
 
   @override
+  State<_ResultStep> createState() => _ResultStepState();
+}
+
+class _ResultStepState extends State<_ResultStep> {
+  final _repository = DiagnosisRepository();
+  bool _isLoading = true;
+  DiagnosisResult? _result;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDiagnosis();
+  }
+
+  Future<void> _loadDiagnosis() async {
+    try {
+      final result = await _repository.getDiagnosis(
+        yourTypeCode: widget.yourMbti.code,
+        partnerTypeCode: widget.partnerMbti.code,
+      );
+      if (mounted) {
+        setState(() {
+          _result = result;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.toString();
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Scaffold(body: SafeArea(child: DiagnosisLoading()));
+    }
+
+    if (_errorMessage != null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundLight,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.all(Dimens.x24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: 64,
+                    color: Colors.grey.shade400,
+                  ),
+                  SizedBox(height: Dimens.x16),
+                  Text(
+                    '診断に失敗しました',
+                    style: TextStyle(
+                      fontSize: TextSizes.large,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                  SizedBox(height: Dimens.x8),
+                  Text(
+                    _errorMessage!,
+                    style: TextStyle(
+                      fontSize: TextSizes.small,
+                      color: Colors.grey.shade600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: Dimens.x24),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _isLoading = true;
+                        _errorMessage = null;
+                      });
+                      _loadDiagnosis();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryPink,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('再試行'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       body: SafeArea(
@@ -397,8 +497,9 @@ class _ResultStep extends StatelessWidget {
             // コンテンツ（共通ウィジェット）
             Expanded(
               child: DiagnosisResultContent(
-                yourMbti: yourMbti,
-                partnerMbti: partnerMbti,
+                yourMbti: widget.yourMbti,
+                partnerMbti: widget.partnerMbti,
+                result: _result!,
               ),
             ),
             // はじめるボタン
@@ -408,7 +509,7 @@ class _ResultStep extends StatelessWidget {
                 width: double.infinity,
                 height: Dimens.x56,
                 child: ElevatedButton(
-                  onPressed: onComplete,
+                  onPressed: widget.onComplete,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryPink,
                     foregroundColor: Colors.white,
