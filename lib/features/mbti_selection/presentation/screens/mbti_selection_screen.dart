@@ -79,15 +79,15 @@ class _LoveTypeSelectionScreenState
                 ),
                 SizedBox(height: Dimens.x24),
 
-                // LoveTypeグリッド
+                // LoveTypeグリッド（2列）
                 Expanded(
                   child: GridView.builder(
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
+                          crossAxisCount: 2,
                           crossAxisSpacing: 12,
-                          mainAxisSpacing: 16,
-                          childAspectRatio: 0.9,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.3,
                         ),
                     itemCount: loveTypes.length,
                     itemBuilder: (context, index) {
@@ -103,12 +103,6 @@ class _LoveTypeSelectionScreenState
                     },
                   ),
                 ),
-
-                // 選択中のタイプ説明カード
-                if (_selectedType != null) ...[
-                  SizedBox(height: Dimens.x16),
-                  _LoveTypeDescriptionCard(type: _selectedType!),
-                ],
 
                 SizedBox(height: Dimens.x16),
 
@@ -154,10 +148,12 @@ class _LoveTypeSelectionScreenState
   }
 }
 
-class _LoveTypeCard extends StatefulWidget {
+class _LoveTypeCard extends StatelessWidget {
   final LoveType type;
   final bool isSelected;
   final VoidCallback onTap;
+
+  static const _primaryPink = Color(0xFFEC407A);
 
   const _LoveTypeCard({
     required this.type,
@@ -166,131 +162,50 @@ class _LoveTypeCard extends StatefulWidget {
   });
 
   @override
-  State<_LoveTypeCard> createState() => _LoveTypeCardState();
-}
-
-class _LoveTypeCardState extends State<_LoveTypeCard>
-    with SingleTickerProviderStateMixin {
-  static const _primaryPink = Color(0xFFEC407A);
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: widget.onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(Dimens.x16),
-              border:
-                  widget.isSelected
-                      ? Border.all(color: _primaryPink, width: 2)
-                      : null,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(Dimens.x16),
+          border: isSelected ? Border.all(color: _primaryPink, width: 2) : null,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-            child: Center(
-              child: AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 200),
-                style: TextStyle(
-                  fontSize: TextSizes.medium,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      widget.isSelected ? _primaryPink : Colors.grey.shade700,
-                ),
-                child: Text(widget.type.code),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // 絵文字
+            Text(type.emoji, style: const TextStyle(fontSize: 32)),
+            SizedBox(height: Dimens.x8),
+            // 名前
+            Text(
+              type.name,
+              style: TextStyle(
+                fontSize: TextSizes.medium,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade800,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: Dimens.x4),
+            // コード
+            Text(
+              type.code,
+              style: TextStyle(
+                fontSize: TextSizes.small,
+                color: isSelected ? _primaryPink : Colors.grey.shade500,
               ),
             ),
-          ),
-          // チェックマーク
-          if (widget.isSelected)
-            Positioned(
-              top: -8,
-              right: -8,
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.elasticOut,
-                builder: (context, value, child) {
-                  return Transform.scale(scale: value, child: child);
-                },
-                child: Container(
-                  width: Dimens.x24,
-                  height: Dimens.x24,
-                  decoration: const BoxDecoration(
-                    color: _primaryPink,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    size: Dimens.x16,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoveTypeDescriptionCard extends StatelessWidget {
-  final LoveType type;
-
-  const _LoveTypeDescriptionCard({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: ValueKey(type.code),
-      width: double.infinity,
-      padding: EdgeInsets.all(Dimens.x16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Dimens.x12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            type.code,
-            style: TextStyle(
-              fontSize: TextSizes.large,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey.shade800,
-            ),
-          ),
-          SizedBox(height: Dimens.x4),
-          Text(
-            '${type.name} - ${type.description}',
-            style: TextStyle(
-              fontSize: TextSizes.small,
-              color: Colors.grey.shade600,
-              height: 1.4,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
