@@ -25,9 +25,10 @@ class _DiagnosisLoadingState extends State<DiagnosisLoading>
       vsync: this,
     )..repeat(reverse: true);
 
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.3).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 1.3,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -125,7 +126,10 @@ class DiagnosisResultContent extends StatelessWidget {
       child: Column(
         children: [
           DiagnosisScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
-          DiagnosisCompatibilityCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
+          DiagnosisCompatibilityCard(
+            yourMbti: yourMbti,
+            partnerMbti: partnerMbti,
+          ),
           SizedBox(height: Dimens.x16),
           DiagnosisApproachCard(partnerMbti: partnerMbti),
           SizedBox(height: Dimens.x24),
@@ -202,8 +206,8 @@ class DiagnosisScoreCard extends StatelessWidget {
           ),
           SizedBox(height: Dimens.x8),
           ShaderMask(
-            shaderCallback: (bounds) =>
-                AppColors.primaryGradient.createShader(bounds),
+            shaderCallback:
+                (bounds) => AppColors.primaryGradient.createShader(bounds),
             child: Text(
               '78%',
               style: TextStyle(
@@ -232,10 +236,7 @@ class _TypeCard extends StatelessWidget {
   final LoveType type;
   final String label;
 
-  const _TypeCard({
-    required this.type,
-    required this.label,
-  });
+  const _TypeCard({required this.type, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -251,10 +252,7 @@ class _TypeCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            type.emoji,
-            style: TextStyle(fontSize: 32),
-          ),
+          Text(type.emoji, style: TextStyle(fontSize: 32)),
           SizedBox(height: Dimens.x8),
           Text(
             type.name,
@@ -305,78 +303,83 @@ class DiagnosisCompatibilityCard extends StatelessWidget {
       margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
       padding: EdgeInsets.all(Dimens.x24),
       decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome, color: Colors.white, size: Dimens.x24),
+              Icon(
+                Icons.auto_awesome,
+                color: AppColors.primaryPurple,
+                size: Dimens.x24,
+              ),
               SizedBox(width: Dimens.x8),
               Text(
                 '相性のポイント',
                 style: TextStyle(
                   fontSize: TextSizes.large,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: Colors.grey.shade800,
                 ),
               ),
             ],
           ),
           SizedBox(height: Dimens.x16),
-          _AdviceItem(
-            icon: Icons.thumb_up,
+          _TraitItem(
             text: '${yourMbti.name}と${partnerMbti.name}は、お互いの個性を尊重できる関係です',
           ),
-          SizedBox(height: Dimens.x12),
-          _AdviceItem(
-            icon: Icons.chat_bubble,
-            text: 'コミュニケーションを大切にすると、さらに関係が深まります',
-          ),
-          SizedBox(height: Dimens.x12),
-          _AdviceItem(
-            icon: Icons.favorite,
-            text: '素直な気持ちを伝えることで、相手も心を開いてくれるでしょう',
-          ),
+          SizedBox(height: Dimens.x8),
+          _TraitItem(text: 'コミュニケーションを大切にすると、さらに関係が深まります'),
+          SizedBox(height: Dimens.x8),
+          _TraitItem(text: '素直な気持ちを伝えることで、相手も心を開いてくれるでしょう'),
         ],
       ),
     );
   }
 }
 
-class _AdviceItem extends StatelessWidget {
-  final IconData icon;
+class _TraitItem extends StatelessWidget {
   final String text;
 
-  const _AdviceItem({
-    required this.icon,
-    required this.text,
-  });
+  const _TraitItem({required this.text});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icon,
-          color: Colors.white.withValues(alpha: 0.8),
-          size: Dimens.x20,
-        ),
-        SizedBox(width: Dimens.x12),
-        Expanded(
-          child: Text(
-            text,
+    return Padding(
+      padding: EdgeInsets.only(left: Dimens.x16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '•',
             style: TextStyle(
               fontSize: TextSizes.medium,
-              color: Colors.white,
-              height: 1.4,
+              color: Colors.grey.shade600,
             ),
           ),
-        ),
-      ],
+          SizedBox(width: Dimens.x8),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: TextSizes.medium,
+                color: Colors.grey.shade700,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -385,10 +388,7 @@ class _AdviceItem extends StatelessWidget {
 class DiagnosisApproachCard extends StatelessWidget {
   final LoveType partnerMbti;
 
-  const DiagnosisApproachCard({
-    super.key,
-    required this.partnerMbti,
-  });
+  const DiagnosisApproachCard({super.key, required this.partnerMbti});
 
   @override
   Widget build(BuildContext context) {
