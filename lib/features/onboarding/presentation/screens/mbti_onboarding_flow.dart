@@ -17,14 +17,31 @@ class MbtiOnboardingFlow extends ConsumerStatefulWidget {
 }
 
 class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
-  int _currentStep = 0;
+  int _currentStep = 0; // 0: あなた, 1: 相手, 2: 結果
   LoveType? _yourMbti;
   LoveType? _partnerMbti;
 
-  String get _title => _currentStep == 0 ? Strings.homeYourMbti : Strings.homePartnerMbti;
-  String get _subtitle => _currentStep == 0
-      ? 'まずはあなたの恋愛タイプを選んでください'
-      : '次に相手の恋愛タイプを選んでください';
+  String get _title {
+    switch (_currentStep) {
+      case 0:
+        return Strings.homeYourMbti;
+      case 1:
+        return Strings.homePartnerMbti;
+      default:
+        return '診断結果';
+    }
+  }
+
+  String get _subtitle {
+    switch (_currentStep) {
+      case 0:
+        return 'まずはあなたの恋愛タイプを選んでください';
+      case 1:
+        return '次に相手の恋愛タイプを選んでください';
+      default:
+        return '';
+    }
+  }
 
   LoveType? get _currentSelection => _currentStep == 0 ? _yourMbti : _partnerMbti;
 
@@ -32,7 +49,7 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
     setState(() {
       if (_currentStep == 0) {
         _yourMbti = type;
-      } else {
+      } else if (_currentStep == 1) {
         _partnerMbti = type;
       }
     });
@@ -45,18 +62,31 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
       // 両方の選択を保存
       ref.read(yourMbtiProvider.notifier).state = _yourMbti;
       ref.read(partnerMbtiProvider.notifier).state = _partnerMbti;
-      widget.onComplete();
+      // 結果画面へ
+      setState(() => _currentStep = 2);
     }
   }
 
   void _onBack() {
     if (_currentStep == 1) {
       setState(() => _currentStep = 0);
+    } else if (_currentStep == 2) {
+      setState(() => _currentStep = 1);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    // ステップ3: 結果画面
+    if (_currentStep == 2) {
+      return _ResultStep(
+        yourMbti: _yourMbti!,
+        partnerMbti: _partnerMbti!,
+        onComplete: widget.onComplete,
+      );
+    }
+
+    // ステップ1, 2: MBTI選択
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFFFCE4EC),
@@ -95,7 +125,7 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
               children: [
                 SizedBox(height: Dimens.x16),
                 // ステップインジケーター
-                _StepIndicator(currentStep: _currentStep),
+                _StepIndicator(currentStep: _currentStep, totalSteps: 3),
                 SizedBox(height: Dimens.x16),
                 // サブタイトル
                 Text(
@@ -152,7 +182,7 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
                       elevation: 0,
                     ),
                     child: Text(
-                      _currentStep == 0 ? '次へ' : '診断を始める',
+                      _currentStep == 0 ? '次へ' : '診断を見る',
                       style: TextStyle(
                         fontSize: TextSizes.medium,
                         fontWeight: FontWeight.w600,
@@ -172,8 +202,12 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
 
 class _StepIndicator extends StatelessWidget {
   final int currentStep;
+  final int totalSteps;
 
-  const _StepIndicator({required this.currentStep});
+  const _StepIndicator({
+    required this.currentStep,
+    this.totalSteps = 3,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +221,13 @@ class _StepIndicator extends StatelessWidget {
           ),
         ),
         _StepDot(isActive: currentStep >= 1, label: '2'),
+        Expanded(
+          child: Container(
+            height: 2,
+            color: currentStep >= 2 ? AppColors.primaryPink : Colors.grey.shade300,
+          ),
+        ),
+        _StepDot(isActive: currentStep >= 2, label: '3'),
       ],
     );
   }
@@ -329,6 +370,287 @@ class _DescriptionCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ステップ3: 結果画面
+class _ResultStep extends StatelessWidget {
+  final LoveType yourMbti;
+  final LoveType partnerMbti;
+  final VoidCallback onComplete;
+
+  const _ResultStep({
+    required this.yourMbti,
+    required this.partnerMbti,
+    required this.onComplete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundLight,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: Text(
+          '診断結果',
+          style: TextStyle(
+            fontSize: TextSizes.large,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey.shade800,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // スコアカード
+            _ScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
+            // 相性分析
+            _CompatibilityCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
+            SizedBox(height: Dimens.x24),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(Dimens.x24),
+          child: SizedBox(
+            width: double.infinity,
+            height: Dimens.x56,
+            child: ElevatedButton(
+              onPressed: onComplete,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryPink,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(Dimens.x32),
+                ),
+                elevation: 0,
+              ),
+              child: Text(
+                'はじめる',
+                style: TextStyle(
+                  fontSize: TextSizes.medium,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ScoreCard extends StatelessWidget {
+  final LoveType yourMbti;
+  final LoveType partnerMbti;
+
+  const _ScoreCard({
+    required this.yourMbti,
+    required this.partnerMbti,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.all(Dimens.x24),
+      padding: EdgeInsets.all(Dimens.x24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(Dimens.x16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // 二人のタイプ表示
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _TypeBadge(type: yourMbti, label: 'あなた'),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
+                child: Icon(
+                  Icons.favorite,
+                  color: AppColors.primaryPink,
+                  size: Dimens.x32,
+                ),
+              ),
+              _TypeBadge(type: partnerMbti, label: '相手'),
+            ],
+          ),
+          SizedBox(height: Dimens.x24),
+
+          // 相性スコア
+          Text(
+            '相性度',
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              color: Colors.grey.shade600,
+            ),
+          ),
+          SizedBox(height: Dimens.x8),
+          ShaderMask(
+            shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+            child: Text(
+              '78%',
+              style: TextStyle(
+                fontSize: 64,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          SizedBox(height: Dimens.x8),
+          Text(
+            '相性バツグン!',
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryPink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TypeBadge extends StatelessWidget {
+  final LoveType type;
+  final String label;
+
+  const _TypeBadge({
+    required this.type,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: Dimens.x16,
+            vertical: Dimens.x8,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.primaryPink.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(Dimens.x12),
+          ),
+          child: Text(
+            type.code,
+            style: TextStyle(
+              fontSize: TextSizes.large,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primaryPink,
+            ),
+          ),
+        ),
+        SizedBox(height: Dimens.x4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: TextSizes.small,
+            color: Colors.grey.shade600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompatibilityCard extends StatelessWidget {
+  final LoveType yourMbti;
+  final LoveType partnerMbti;
+
+  const _CompatibilityCard({
+    required this.yourMbti,
+    required this.partnerMbti,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x24),
+      padding: EdgeInsets.all(Dimens.x24),
+      decoration: BoxDecoration(
+        gradient: AppColors.primaryGradient,
+        borderRadius: BorderRadius.circular(Dimens.x16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.auto_awesome, color: Colors.white, size: Dimens.x24),
+              SizedBox(width: Dimens.x8),
+              Text(
+                '相性のポイント',
+                style: TextStyle(
+                  fontSize: TextSizes.large,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: Dimens.x16),
+          _AdviceItem(
+            icon: Icons.thumb_up,
+            text: '${yourMbti.name}と${partnerMbti.name}は、お互いの個性を尊重できる関係です',
+          ),
+          SizedBox(height: Dimens.x12),
+          _AdviceItem(
+            icon: Icons.chat_bubble,
+            text: 'コミュニケーションを大切にすると、さらに関係が深まります',
+          ),
+          SizedBox(height: Dimens.x12),
+          _AdviceItem(
+            icon: Icons.favorite,
+            text: '素直な気持ちを伝えることで、相手も心を開いてくれるでしょう',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdviceItem extends StatelessWidget {
+  final IconData icon;
+  final String text;
+
+  const _AdviceItem({
+    required this.icon,
+    required this.text,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: Dimens.x20),
+        SizedBox(width: Dimens.x12),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              color: Colors.white,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

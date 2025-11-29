@@ -4,7 +4,6 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/mbti_type.dart';
-import '../providers/mbti_selection_provider.dart';
 
 class LoveTypeSelectionScreen extends ConsumerStatefulWidget {
   final String title;
@@ -118,16 +117,19 @@ class _LoveTypeSelectionScreenState
                   width: double.infinity,
                   height: Dimens.x50,
                   child: ElevatedButton(
-                    onPressed: _selectedType != null
-                        ? () => Navigator.pop(context, _selectedType)
-                        : null,
+                    onPressed:
+                        _selectedType != null
+                            ? () => Navigator.pop(context, _selectedType)
+                            : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _selectedType != null
-                          ? LoveTypeSelectionScreen._primaryPink
-                          : Colors.grey.shade300,
-                      foregroundColor: _selectedType != null
-                          ? Colors.white
-                          : Colors.grey.shade500,
+                      backgroundColor:
+                          _selectedType != null
+                              ? LoveTypeSelectionScreen._primaryPink
+                              : Colors.grey.shade300,
+                      foregroundColor:
+                          _selectedType != null
+                              ? Colors.white
+                              : Colors.grey.shade500,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(Dimens.x32),
                       ),
