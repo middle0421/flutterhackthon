@@ -61,102 +61,114 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Stack(
             children: [
-              // 上部: アイコンカードエリア
-              Expanded(
-                flex: 60,
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: onboardingPages.length,
-                  onPageChanged: (index) {
-                    ref.read(onboardingPageIndexProvider.notifier).state =
-                        index;
-                  },
-                  itemBuilder: (context, index) {
-                    return Center(
-                      child: _IconCard(page: onboardingPages[index]),
-                    );
-                  },
-                ),
-              ),
-
-              // 下部: テキスト + ナビゲーション
-              Expanded(
-                flex: 40,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(Dimens.x24, 0, Dimens.x24, Dimens.x16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              // 画面全体でスワイプ可能なPageView
+              PageView.builder(
+                controller: _pageController,
+                itemCount: onboardingPages.length,
+                onPageChanged: (index) {
+                  ref.read(onboardingPageIndexProvider.notifier).state = index;
+                },
+                itemBuilder: (context, index) {
+                  final pageData = onboardingPages[index];
+                  return Column(
                     children: [
-                      const Spacer(),
-
-                      // タイトル
-                      Text(
-                        page.title,
-                        style: TextStyle(
-                          fontSize: TextSizes.large,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                      // 上部: アイコンカードエリア
+                      Expanded(
+                        flex: 60,
+                        child: Center(child: _IconCard(page: pageData)),
                       ),
-                      SizedBox(height: Dimens.x12),
-
-                      // サブタイトル
-                      Text(
-                        page.subtitle,
-                        style: TextStyle(
-                          fontSize: TextSizes.small,
-                          color: Colors.white.withValues(alpha: 0.7),
-                          height: 1.5,
-                        ),
-                      ),
-
-                      SizedBox(height: Dimens.x24),
-
-                      // ドットインジケーター
-                      Center(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(
-                            onboardingPages.length,
-                            (index) => _DotIndicator(isActive: index == currentIndex),
+                      // 下部: テキストエリア
+                      Expanded(
+                        flex: 40,
+                        child: Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            Dimens.x24,
+                            0,
+                            Dimens.x24,
+                            Dimens.x16,
                           ),
-                        ),
-                      ),
-
-                      SizedBox(height: Dimens.x12),
-
-                      // Skip / Next
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          TextButton(
-                            onPressed: _skip,
-                            child: Text(
-                              Strings.skip,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: TextSizes.medium,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Spacer(),
+                              // タイトル
+                              Text(
+                                pageData.title,
+                                style: TextStyle(
+                                  fontSize: TextSizes.large,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                          ),
-                          // Nextボタン
-                          TextButton(
-                            onPressed: _nextPage,
-                            child: Text(
-                              isLastPage ? Strings.start : Strings.next,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: TextSizes.medium,
-                                fontWeight: FontWeight.w600,
+                              SizedBox(height: Dimens.x12),
+                              // サブタイトル
+                              Text(
+                                pageData.subtitle,
+                                style: TextStyle(
+                                  fontSize: TextSizes.small,
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  height: 1.5,
+                                ),
                               ),
-                            ),
+                              // ナビゲーション用のスペース確保
+                              SizedBox(height: Dimens.x80),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
-                  ),
+                  );
+                },
+              ),
+              // 固定ナビゲーション（ドット + ボタン）
+              Positioned(
+                left: Dimens.x24,
+                right: Dimens.x24,
+                bottom: Dimens.x16,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // ドットインジケーター
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        onboardingPages.length,
+                        (index) =>
+                            _DotIndicator(isActive: index == currentIndex),
+                      ),
+                    ),
+                    SizedBox(height: Dimens.x12),
+                    // Skip / Next
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                          onPressed: _skip,
+                          child: Text(
+                            Strings.skip,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: TextSizes.medium,
+                            ),
+                          ),
+                        ),
+                        // Nextボタン
+                        TextButton(
+                          onPressed: _nextPage,
+                          child: Text(
+                            isLastPage ? Strings.start : Strings.next,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: TextSizes.medium,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -165,7 +177,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
-
 }
 
 class _IconCard extends StatelessWidget {
@@ -187,11 +198,7 @@ class _IconCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(Dimens.x32),
           ),
           child: Center(
-            child: Icon(
-              page.mainIcon,
-              size: Dimens.x80,
-              color: Colors.white,
-            ),
+            child: Icon(page.mainIcon, size: Dimens.x80, color: Colors.white),
           ),
         ),
         // サブアイコン（右上または右下）
