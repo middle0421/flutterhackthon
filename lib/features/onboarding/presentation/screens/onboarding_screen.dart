@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/dimens.dart';
+import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/onboarding_page.dart';
 import '../providers/onboarding_provider.dart';
 
@@ -82,7 +84,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Expanded(
                 flex: 40,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                  padding: EdgeInsets.fromLTRB(Dimens.x24, 0, Dimens.x24, Dimens.x16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -91,25 +93,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       // タイトル
                       Text(
                         page.title,
-                        style: const TextStyle(
-                          fontSize: 18,
+                        style: TextStyle(
+                          fontSize: TextSizes.large,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      SizedBox(height: Dimens.x12),
 
                       // サブタイトル
                       Text(
                         page.subtitle,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: TextSizes.small,
                           color: Colors.white.withValues(alpha: 0.7),
                           height: 1.5,
                         ),
                       ),
 
-                      const SizedBox(height: 24),
+                      SizedBox(height: Dimens.x24),
 
                       // ドットインジケーター
                       Center(
@@ -122,7 +124,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 12),
+                      SizedBox(height: Dimens.x12),
 
                       // Skip / Next
                       Row(
@@ -134,7 +136,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               'Skip',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 16,
+                                fontSize: TextSizes.medium,
                               ),
                             ),
                           ),
@@ -143,9 +145,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             onPressed: _nextPage,
                             child: Text(
                               isLastPage ? 'はじめる' : 'Next',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 16,
+                                fontSize: TextSizes.medium,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -169,14 +171,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       children: [
         // メインカード
         Container(
-          width: 180,
-          height: 180,
+          width: Dimens.x180,
+          height: Dimens.x180,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(Dimens.x32),
           ),
           child: Center(
-            child: Icon(page.mainIcon, size: 80, color: Colors.white),
+            child: Icon(
+              page.mainIcon,
+              size: Dimens.x80,
+              color: Colors.white,
+            ),
           ),
         ),
         // サブアイコン（右上または右下）
@@ -186,7 +192,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           top: page.subIcon == Icons.favorite ? -10 : null,
           child: Icon(
             page.subIcon,
-            size: 50,
+            size: Dimens.x50,
             color: Colors.white.withValues(alpha: 0.9),
           ),
         ),
@@ -197,12 +203,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget _buildDot(bool isActive) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: isActive ? 24 : 8,
-      height: 8,
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x4),
+      width: isActive ? Dimens.x24 : Dimens.x8,
+      height: Dimens.x8,
       decoration: BoxDecoration(
         color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Dimens.x4),
       ),
     );
   }
