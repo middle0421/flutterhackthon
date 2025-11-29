@@ -25,14 +25,30 @@ class HomeTab extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
+      appBar: AppBar(
+        backgroundColor: AppColors.backgroundLight,
+        elevation: 0,
+        centerTitle: false,
+        title: Text(
+          Strings.homeTitle,
+          style: TextStyle(
+            fontSize: TextSizes.large,
+            fontWeight: FontWeight.bold,
+            color: Colors.grey.shade800,
+          ),
+        ),
+      ),
       body: Column(
         children: [
-          // ヘッダー
-          _HomeHeader(),
           // コンテンツ
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(Dimens.x24),
+              padding: EdgeInsets.only(
+                left: Dimens.x24,
+                right: Dimens.x24,
+                top: Dimens.x24,
+                bottom: Dimens.x80,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -77,53 +93,6 @@ class HomeTab extends ConsumerWidget {
             },
           ),
         ],
-      ),
-    );
-  }
-
-}
-
-class _HomeHeader extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            AppColors.primaryPink.withValues(alpha: 0.1),
-            AppColors.backgroundLight,
-          ],
-        ),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.all(Dimens.x24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                Strings.homeTitle,
-                style: TextStyle(
-                  fontSize: TextSizes.extraLarge,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey.shade800,
-                ),
-              ),
-              SizedBox(height: Dimens.x4),
-              Text(
-                Strings.homeSubtitle,
-                style: TextStyle(
-                  fontSize: TextSizes.small,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -173,9 +142,10 @@ class _MbtiDropdown extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(Dimens.x16),
             border: Border.all(
-              color: selectedType != null
-                  ? AppColors.primaryPink
-                  : Colors.grey.shade200,
+              color:
+                  selectedType != null
+                      ? AppColors.primaryPink
+                      : Colors.grey.shade200,
               width: selectedType != null ? 2 : 1,
             ),
           ),
@@ -202,43 +172,52 @@ class _MbtiDropdown extends StatelessWidget {
               ),
               padding: EdgeInsets.symmetric(vertical: Dimens.x4),
               borderRadius: BorderRadius.circular(Dimens.x16),
-              items: loveTypes.map((type) {
-                return DropdownMenuItem<LoveType>(
-                  value: type,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
-                    child: Row(
-                      children: [
-                        Icon(type.icon, size: Dimens.x20, color: AppColors.primaryPink),
-                        SizedBox(width: Dimens.x12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${type.code} - ${type.name}',
-                                style: TextStyle(
-                                  fontSize: TextSizes.medium,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.grey.shade800,
-                                ),
+              items:
+                  loveTypes.map((type) {
+                    return DropdownMenuItem<LoveType>(
+                      value: type,
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
+                        child: Row(
+                          children: [
+                            Icon(
+                              type.icon,
+                              size: Dimens.x20,
+                              color: AppColors.primaryPink,
+                            ),
+                            SizedBox(width: Dimens.x12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${type.code} - ${type.name}',
+                                    style: TextStyle(
+                                      fontSize: TextSizes.medium,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
+                      ),
+                    );
+                  }).toList(),
               selectedItemBuilder: (context) {
                 return loveTypes.map((type) {
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: Dimens.x16),
                     child: Row(
                       children: [
-                        Icon(type.icon, size: Dimens.x20, color: AppColors.primaryPink),
+                        Icon(
+                          type.icon,
+                          size: Dimens.x20,
+                          color: AppColors.primaryPink,
+                        ),
                         SizedBox(width: Dimens.x12),
                         Text(
                           '${type.code} - ${type.name}',
@@ -328,10 +307,15 @@ class _LineHistorySectionState extends State<_LineHistorySection> {
                   ),
                 ),
                 child: Text(
-                  widget.hasHistory ? Strings.homeLineHistoryAdded : Strings.homeAddLineHistory,
+                  widget.hasHistory
+                      ? Strings.homeLineHistoryAdded
+                      : Strings.homeAddLineHistory,
                   style: TextStyle(
                     fontSize: TextSizes.medium,
-                    color: widget.hasHistory ? AppColors.primaryPink : Colors.grey.shade600,
+                    color:
+                        widget.hasHistory
+                            ? AppColors.primaryPink
+                            : Colors.grey.shade600,
                   ),
                 ),
               ),
@@ -411,37 +395,36 @@ class _SubmitButton extends StatelessWidget {
   final bool isEnabled;
   final VoidCallback onTap;
 
-  const _SubmitButton({
-    required this.isEnabled,
-    required this.onTap,
-  });
+  const _SubmitButton({required this.isEnabled, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.all(Dimens.x24),
-        child: SizedBox(
-          width: double.infinity,
-          height: Dimens.x56,
-          child: ElevatedButton.icon(
-            onPressed: isEnabled ? onTap : null,
-            icon: Icon(Icons.favorite_outline, size: Dimens.x20),
-            label: Text(
-              Strings.homeSubmitButton,
-              style: TextStyle(
-                fontSize: TextSizes.medium,
-                fontWeight: FontWeight.w600,
-              ),
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: Dimens.x24,
+        vertical: Dimens.x12,
+      ),
+      child: SizedBox(
+        width: double.infinity,
+        height: Dimens.x56,
+        child: ElevatedButton.icon(
+          onPressed: isEnabled ? onTap : null,
+          icon: Icon(Icons.favorite_outline, size: Dimens.x20),
+          label: Text(
+            Strings.homeSubmitButton,
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              fontWeight: FontWeight.w600,
             ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isEnabled ? AppColors.primaryPink : Colors.grey.shade300,
-              foregroundColor: isEnabled ? Colors.white : Colors.grey.shade500,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Dimens.x32),
-              ),
-              elevation: 0,
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor:
+                isEnabled ? AppColors.primaryPink : Colors.grey.shade300,
+            foregroundColor: isEnabled ? Colors.white : Colors.grey.shade500,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Dimens.x32),
             ),
+            elevation: 0,
           ),
         ),
       ),
