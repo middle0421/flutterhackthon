@@ -5,7 +5,6 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../ai_assist/presentation/screens/ai_assist_selection_screen.dart';
-import '../../../analysis/presentation/screens/analysis_screen.dart';
 import 'home_tab.dart';
 
 // 現在のタブインデックス
@@ -23,7 +22,6 @@ class MainScreen extends ConsumerWidget {
         index: currentIndex,
         children: [
           const HomeTab(),
-          const AnalysisScreen(),
           const AiAssistSelectionScreen(),
           _PlaceholderTab(title: Strings.navSettings),
         ],
@@ -50,25 +48,18 @@ class MainScreen extends ConsumerWidget {
                   onTap: () => ref.read(currentTabProvider.notifier).state = 0,
                 ),
                 _NavItem(
-                  icon: Icons.analytics_outlined,
-                  activeIcon: Icons.analytics,
-                  label: Strings.navAnalysis,
-                  isSelected: currentIndex == 1,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 1,
-                ),
-                _NavItem(
                   icon: Icons.auto_awesome_outlined,
                   activeIcon: Icons.auto_awesome,
                   label: Strings.navAiAssist,
-                  isSelected: currentIndex == 2,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 2,
+                  isSelected: currentIndex == 1,
+                  onTap: () => ref.read(currentTabProvider.notifier).state = 1,
                 ),
                 _NavItem(
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings,
                   label: Strings.navSettings,
-                  isSelected: currentIndex == 3,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 3,
+                  isSelected: currentIndex == 2,
+                  onTap: () => ref.read(currentTabProvider.notifier).state = 2,
                 ),
               ],
             ),
