@@ -3,6 +3,7 @@ import '../constants/app_colors.dart';
 import '../constants/dimens.dart';
 import '../constants/text_sizes.dart';
 import '../../features/mbti_selection/domain/models/mbti_type.dart';
+import '../../features/home/domain/models/diagnosis_result.dart';
 
 /// ローディング画面（ドクンドクンハート）
 class DiagnosisLoading extends StatefulWidget {
@@ -113,11 +114,13 @@ class _DiagnosisLoadingState extends State<DiagnosisLoading>
 class DiagnosisResultContent extends StatelessWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
+  final DiagnosisResult result;
 
   const DiagnosisResultContent({
     super.key,
     required this.yourMbti,
     required this.partnerMbti,
+    required this.result,
   });
 
   @override
@@ -125,13 +128,20 @@ class DiagnosisResultContent extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          DiagnosisScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
-          DiagnosisCompatibilityCard(
+          DiagnosisScoreCard(
             yourMbti: yourMbti,
             partnerMbti: partnerMbti,
+            score: result.compatibilityScore,
+            title: result.compatibilityTitle,
+          ),
+          DiagnosisCompatibilityCard(
+            compatibilityPoints: result.compatibilityPoints,
           ),
           SizedBox(height: Dimens.x16),
-          DiagnosisApproachCard(partnerMbti: partnerMbti),
+          DiagnosisApproachCard(approaches: result.approaches),
+          SizedBox(height: Dimens.x16),
+          if (result.summary.isNotEmpty)
+            DiagnosisSummaryCard(summary: result.summary),
           SizedBox(height: Dimens.x24),
         ],
       ),
@@ -143,11 +153,15 @@ class DiagnosisResultContent extends StatelessWidget {
 class DiagnosisScoreCard extends StatelessWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
+  final int score;
+  final String title;
 
   const DiagnosisScoreCard({
     super.key,
     required this.yourMbti,
     required this.partnerMbti,
+    required this.score,
+    required this.title,
   });
 
   @override
@@ -209,7 +223,7 @@ class DiagnosisScoreCard extends StatelessWidget {
             shaderCallback:
                 (bounds) => AppColors.primaryGradient.createShader(bounds),
             child: Text(
-              '78%',
+              '$score%',
               style: TextStyle(
                 fontSize: 64,
                 fontWeight: FontWeight.bold,
@@ -219,7 +233,7 @@ class DiagnosisScoreCard extends StatelessWidget {
           ),
           SizedBox(height: Dimens.x8),
           Text(
-            '相性バツグン!',
+            title,
             style: TextStyle(
               fontSize: TextSizes.medium,
               fontWeight: FontWeight.w600,
@@ -288,13 +302,11 @@ class _TypeCard extends StatelessWidget {
 
 /// 相性ポイントカード
 class DiagnosisCompatibilityCard extends StatelessWidget {
-  final LoveType yourMbti;
-  final LoveType partnerMbti;
+  final List<String> compatibilityPoints;
 
   const DiagnosisCompatibilityCard({
     super.key,
-    required this.yourMbti,
-    required this.partnerMbti,
+    required this.compatibilityPoints,
   });
 
   @override
@@ -335,13 +347,12 @@ class DiagnosisCompatibilityCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: Dimens.x16),
-          _TraitItem(
-            text: '${yourMbti.name}と${partnerMbti.name}は、お互いの個性を尊重できる関係です',
+          ...compatibilityPoints.map(
+            (point) => Padding(
+              padding: EdgeInsets.only(bottom: Dimens.x8),
+              child: _TraitItem(text: point),
+            ),
           ),
-          SizedBox(height: Dimens.x8),
-          _TraitItem(text: 'コミュニケーションを大切にすると、さらに関係が深まります'),
-          SizedBox(height: Dimens.x8),
-          _TraitItem(text: '素直な気持ちを伝えることで、相手も心を開いてくれるでしょう'),
         ],
       ),
     );
@@ -386,9 +397,9 @@ class _TraitItem extends StatelessWidget {
 
 /// おすすめアプローチカード
 class DiagnosisApproachCard extends StatelessWidget {
-  final LoveType partnerMbti;
+  final List<DiagnosisApproach> approaches;
 
-  const DiagnosisApproachCard({super.key, required this.partnerMbti});
+  const DiagnosisApproachCard({super.key, required this.approaches});
 
   @override
   Widget build(BuildContext context) {
@@ -417,22 +428,17 @@ class DiagnosisApproachCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: Dimens.x16),
-          _ApproachItem(
-            number: 1,
-            title: '具体的な日程を提案する',
-            description: '${partnerMbti.name}は計画的なアプローチを好みます',
-          ),
-          SizedBox(height: Dimens.x12),
-          _ApproachItem(
-            number: 2,
-            title: '誠実なコミュニケーション',
-            description: '素直な気持ちを丁寧に伝えましょう',
-          ),
-          SizedBox(height: Dimens.x12),
-          _ApproachItem(
-            number: 3,
-            title: '信頼関係を築く',
-            description: '焦らず、着実に関係を深めていきましょう',
+          ...approaches.asMap().entries.map(
+            (entry) => Padding(
+              padding: EdgeInsets.only(
+                bottom: entry.key < approaches.length - 1 ? Dimens.x12 : 0,
+              ),
+              child: _ApproachItem(
+                number: entry.key + 1,
+                title: entry.value.title,
+                description: entry.value.description,
+              ),
+            ),
           ),
         ],
       ),
@@ -503,6 +509,64 @@ class _ApproachItem extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// サマリーカード
+class DiagnosisSummaryCard extends StatelessWidget {
+  final String summary;
+
+  const DiagnosisSummaryCard({super.key, required this.summary});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
+      padding: EdgeInsets.all(Dimens.x24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(Dimens.x16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.favorite,
+                color: AppColors.primaryPink,
+                size: Dimens.x24,
+              ),
+              SizedBox(width: Dimens.x8),
+              Text(
+                'まとめ',
+                style: TextStyle(
+                  fontSize: TextSizes.large,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: Dimens.x16),
+          Text(
+            summary,
+            style: TextStyle(
+              fontSize: TextSizes.medium,
+              color: Colors.grey.shade700,
+              height: 1.6,
             ),
           ),
         ],

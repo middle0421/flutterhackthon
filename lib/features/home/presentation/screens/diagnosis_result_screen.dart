@@ -4,6 +4,8 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../../core/widgets/diagnosis_widgets.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
+import '../../data/diagnosis_repository.dart';
+import '../../domain/models/diagnosis_result.dart';
 
 class DiagnosisResultScreen extends StatefulWidget {
   final LoveType yourMbti;
@@ -22,17 +24,38 @@ class DiagnosisResultScreen extends StatefulWidget {
 }
 
 class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
+  final _repository = DiagnosisRepository();
   bool _isLoading = true;
+  DiagnosisResult? _result;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    // 2秒後に結果を表示
-    Future.delayed(const Duration(seconds: 2), () {
+    _loadDiagnosis();
+  }
+
+  Future<void> _loadDiagnosis() async {
+    try {
+      final result = await _repository.getDiagnosis(
+        yourTypeCode: widget.yourMbti.code,
+        partnerTypeCode: widget.partnerMbti.code,
+        lineHistory: widget.lineHistory,
+      );
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _result = result;
+          _isLoading = false;
+        });
       }
-    });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.toString();
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -41,27 +64,68 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
       return const Scaffold(body: SafeArea(child: DiagnosisLoading()));
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          '診断結果',
-          style: TextStyle(
-            fontSize: TextSizes.large,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey.shade800,
+    if (_errorMessage != null) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundLight,
+        appBar: _buildAppBar(),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(Dimens.x24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: Colors.grey.shade400,
+                ),
+                SizedBox(height: Dimens.x16),
+                Text(
+                  '診断に失敗しました',
+                  style: TextStyle(
+                    fontSize: TextSizes.large,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade800,
+                  ),
+                ),
+                SizedBox(height: Dimens.x8),
+                Text(
+                  _errorMessage!,
+                  style: TextStyle(
+                    fontSize: TextSizes.small,
+                    color: Colors.grey.shade600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: Dimens.x24),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      _isLoading = true;
+                      _errorMessage = null;
+                    });
+                    _loadDiagnosis();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryPink,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: const Text('再試行'),
+                ),
+              ],
+            ),
           ),
         ),
-      ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.backgroundLight,
+      appBar: _buildAppBar(),
       body: DiagnosisResultContent(
         yourMbti: widget.yourMbti,
         partnerMbti: widget.partnerMbti,
+        result: _result!,
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -88,6 +152,25 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  AppBar _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.black87),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        '診断結果',
+        style: TextStyle(
+          fontSize: TextSizes.large,
+          fontWeight: FontWeight.bold,
+          color: Colors.grey.shade800,
         ),
       ),
     );
