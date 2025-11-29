@@ -388,7 +388,35 @@ class _DescriptionCard extends StatelessWidget {
 }
 
 // ローディング画面
-class _LoadingStep extends StatelessWidget {
+class _LoadingStep extends StatefulWidget {
+  @override
+  State<_LoadingStep> createState() => _LoadingStepState();
+}
+
+class _LoadingStepState extends State<_LoadingStep>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    )..repeat(reverse: true);
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.3).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -412,13 +440,14 @@ class _LoadingStep extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // ハートアニメーション
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0.8, end: 1.2),
-                        duration: const Duration(milliseconds: 800),
-                        curve: Curves.easeInOut,
-                        builder: (context, scale, child) {
-                          return Transform.scale(scale: scale, child: child);
+                      // ハートアニメーション（ドクンドクン）
+                      AnimatedBuilder(
+                        animation: _scaleAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: _scaleAnimation.value,
+                            child: child,
+                          );
                         },
                         child: Container(
                           width: 100,
