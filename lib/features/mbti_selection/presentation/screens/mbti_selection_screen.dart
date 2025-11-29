@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/dimens.dart';
+import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/mbti_type.dart';
 import '../providers/mbti_selection_provider.dart';
@@ -37,7 +38,7 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                 SizedBox(height: Dimens.x32),
                 // タイトル
                 Text(
-                  '相手のLoveTypeを設定',
+                  Strings.loveTypeTitle,
                   style: TextStyle(
                     fontSize: TextSizes.large,
                     fontWeight: FontWeight.bold,
@@ -47,7 +48,7 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                 SizedBox(height: Dimens.x8),
                 // サブタイトル
                 Text(
-                  '気になる人のタイプを選択してください',
+                  Strings.loveTypeSubtitle,
                   style: TextStyle(
                     fontSize: TextSizes.extraSmall,
                     color: Colors.grey.shade600,
@@ -110,7 +111,7 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                       elevation: 0,
                     ),
                     child: Text(
-                      '決定する',
+                      Strings.confirm,
                       style: TextStyle(
                         fontSize: TextSizes.medium,
                         fontWeight: FontWeight.w600,

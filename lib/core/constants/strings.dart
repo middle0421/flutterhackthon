@@ -1,0 +1,40 @@
+/// アプリ内文言の一元管理
+///
+/// 将来の多言語対応（i18n）を見据えた設計：
+/// - 現在: 静的クラスでシンプルに管理
+/// - 将来: flutter_localizations + ARBファイルへ移行可能
+///   1. `flutter pub add flutter_localizations --sdk=flutter`
+///   2. `lib/l10n/` に ARBファイルを配置
+///   3. このファイルの文言をARBへ移行
+///
+/// 参考: https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization
+library;
+
+class Strings {
+  Strings._();
+
+  // ========== 共通 ==========
+  static const String appName = 'Love AI';
+  static const String confirm = '決定する';
+  static const String skip = 'Skip';
+  static const String next = 'Next';
+  static const String start = 'はじめる';
+
+  // ========== オンボーディング ==========
+  static const String onboarding1Title = '恋の悩み、AIがサポート';
+  static const String onboarding1Subtitle = 'あなたの恋愛を成功に導くパーソナルコンサルタント';
+  static const String onboarding2Title = '脈あり診断';
+  static const String onboarding2Subtitle = 'LINE履歴から好意を分析。相手の気持ちを可視化します。';
+  static const String onboarding3Title = 'AI添削・AI提案';
+  static const String onboarding3Subtitle = '良い返事例や改善点を教えてくれる。恋愛成功率アップ。';
+
+  // ========== LoveType選択 ==========
+  static const String loveTypeTitle = '相手のLoveTypeを設定';
+  static const String loveTypeSubtitle = '気になる人のタイプを選択してください';
+
+  // ========== チャット ==========
+  static const String chatTitle = 'AI Chat';
+  static const String chatInputHint = 'メッセージを入力...';
+  static const String chatError = 'エラーが発生しました';
+  static const String chatThinking = '考え中...';
+}

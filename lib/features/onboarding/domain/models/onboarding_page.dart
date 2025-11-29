@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/constants/strings.dart';
 
 class OnboardingPage {
   final String title;
@@ -16,26 +17,26 @@ class OnboardingPage {
   });
 }
 
-const onboardingPages = [
+final onboardingPages = [
   OnboardingPage(
-    title: '恋の悩み、AIがサポート',
-    subtitle: 'あなたの恋愛を成功に導くパーソナルコンサルタント',
+    title: Strings.onboarding1Title,
+    subtitle: Strings.onboarding1Subtitle,
     mainIcon: Icons.favorite,
     subIcon: Icons.chat_bubble,
-    gradientColors: [Color(0xFFEC407A), Color(0xFF7B1FA2)],
+    gradientColors: const [Color(0xFFEC407A), Color(0xFF7B1FA2)],
   ),
   OnboardingPage(
-    title: '脈あり診断',
-    subtitle: 'LINE履歴から好意を分析。相手の気持ちを可視化します。',
+    title: Strings.onboarding2Title,
+    subtitle: Strings.onboarding2Subtitle,
     mainIcon: Icons.trending_up,
     subIcon: Icons.favorite,
-    gradientColors: [Color(0xFFEC407A), Color(0xFF7B1FA2)],
+    gradientColors: const [Color(0xFFEC407A), Color(0xFF7B1FA2)],
   ),
   OnboardingPage(
-    title: 'AI添削・AI提案',
-    subtitle: '良い返事例や改善点を教えてくれる。恋愛成功率アップ。',
+    title: Strings.onboarding3Title,
+    subtitle: Strings.onboarding3Subtitle,
     mainIcon: Icons.edit,
     subIcon: Icons.chat_bubble,
-    gradientColors: [Color(0xFFEC407A), Color(0xFF7B1FA2)],
+    gradientColors: const [Color(0xFFEC407A), Color(0xFF7B1FA2)],
   ),
 ];

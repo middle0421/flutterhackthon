@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/dimens.dart';
+import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../domain/models/onboarding_page.dart';
 import '../providers/onboarding_provider.dart';
@@ -133,7 +134,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           TextButton(
                             onPressed: _skip,
                             child: Text(
-                              'Skip',
+                              Strings.skip,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: TextSizes.medium,
@@ -144,7 +145,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           TextButton(
                             onPressed: _nextPage,
                             child: Text(
-                              isLastPage ? 'はじめる' : 'Next',
+                              isLastPage ? Strings.start : Strings.next,
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: TextSizes.medium,
