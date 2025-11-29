@@ -42,6 +42,9 @@ dependencies:
   # State Management
   flutter_riverpod: ^2.6.1
 
+  # Storage
+  shared_preferences: ^2.3.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
