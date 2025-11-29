@@ -150,7 +150,7 @@ class DiagnosisResultContent extends StatelessWidget {
 }
 
 /// スコアカード
-class DiagnosisScoreCard extends StatelessWidget {
+class DiagnosisScoreCard extends StatefulWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
   final int score;
@@ -163,6 +163,42 @@ class DiagnosisScoreCard extends StatelessWidget {
     required this.score,
     required this.title,
   });
+
+  @override
+  State<DiagnosisScoreCard> createState() => _DiagnosisScoreCardState();
+}
+
+class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scoreAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+
+    _scoreAnimation = Tween<double>(
+      begin: 0,
+      end: widget.score.toDouble(),
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    ));
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) _controller.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +227,7 @@ class DiagnosisScoreCard extends StatelessWidget {
           // 二人のタイプ表示
           Row(
             children: [
-              Expanded(child: _TypeCard(type: yourMbti, label: 'あなた')),
+              Expanded(child: _TypeCard(type: widget.yourMbti, label: 'あなた')),
               Container(
                 width: Dimens.x40,
                 height: Dimens.x40,
@@ -205,7 +241,7 @@ class DiagnosisScoreCard extends StatelessWidget {
                   size: Dimens.x24,
                 ),
               ),
-              Expanded(child: _TypeCard(type: partnerMbti, label: '相手')),
+              Expanded(child: _TypeCard(type: widget.partnerMbti, label: '相手')),
             ],
           ),
           SizedBox(height: Dimens.x24),
@@ -219,28 +255,76 @@ class DiagnosisScoreCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: Dimens.x8),
-          ShaderMask(
-            shaderCallback:
-                (bounds) => AppColors.primaryGradient.createShader(bounds),
-            child: Text(
-              '$score%',
-              style: TextStyle(
-                fontSize: 64,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
+          AnimatedBuilder(
+            animation: _scoreAnimation,
+            builder: (context, child) {
+              return ShaderMask(
+                shaderCallback: (bounds) =>
+                    AppColors.primaryGradient.createShader(bounds),
+                child: Text(
+                  '${_scoreAnimation.value.toInt()}%',
+                  style: TextStyle(
+                    fontSize: 64,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              );
+            },
           ),
           SizedBox(height: Dimens.x8),
           Text(
-            title,
+            widget.title,
             style: TextStyle(
               fontSize: TextSizes.medium,
               fontWeight: FontWeight.w600,
               color: AppColors.primaryPink,
             ),
           ),
+          SizedBox(height: Dimens.x16),
+          // プログレスバー
+          AnimatedBuilder(
+            animation: _scoreAnimation,
+            builder: (context, child) {
+              return _ScoreProgressBar(
+                progress: _scoreAnimation.value / 100,
+              );
+            },
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// スコアプログレスバー
+class _ScoreProgressBar extends StatelessWidget {
+  final double progress;
+
+  const _ScoreProgressBar({required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
+      height: Dimens.x8,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        borderRadius: BorderRadius.circular(Dimens.x4),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              width: constraints.maxWidth * progress,
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(Dimens.x4),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
