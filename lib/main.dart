@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'features/chat/presentation/screens/chat_screen.dart';
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -8,6 +9,11 @@ import 'features/onboarding/presentation/providers/onboarding_provider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: '.env');
+
+  // DEBUG: 毎回オンボーディングを表示
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove('onboarding_completed');
+
   runApp(
     const ProviderScope(
       child: MyApp(),
