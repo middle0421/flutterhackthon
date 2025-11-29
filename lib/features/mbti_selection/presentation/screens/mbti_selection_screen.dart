@@ -49,7 +49,7 @@ class LoveTypeSelectionScreen extends ConsumerWidget {
                 Text(
                   '気になる人のタイプを選択してください',
                   style: TextStyle(
-                    fontSize: TextSizes.small,
+                    fontSize: TextSizes.extraSmall,
                     color: Colors.grey.shade600,
                   ),
                 ),
