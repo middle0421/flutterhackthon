@@ -61,7 +61,9 @@ class HomeTab extends ConsumerWidget {
                   // LINE履歴セクション
                   _LineHistorySection(
                     hasHistory: lineHistory != null,
-                    onTap: () => _showLineHistoryModal(context, ref),
+                    onHistoryChanged: (text) {
+                      ref.read(lineHistoryProvider.notifier).state = text;
+                    },
                   ),
                 ],
               ),
@@ -79,19 +81,6 @@ class HomeTab extends ConsumerWidget {
     );
   }
 
-  void _showLineHistoryModal(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _LineHistoryModal(
-        onSubmit: (text) {
-          ref.read(lineHistoryProvider.notifier).state = text;
-          Navigator.pop(context);
-        },
-      ),
-    );
-  }
 }
 
 class _HomeHeader extends StatelessWidget {
@@ -272,14 +261,28 @@ class _MbtiDropdown extends StatelessWidget {
   }
 }
 
-class _LineHistorySection extends StatelessWidget {
+class _LineHistorySection extends StatefulWidget {
   final bool hasHistory;
-  final VoidCallback onTap;
+  final ValueChanged<String?> onHistoryChanged;
 
   const _LineHistorySection({
     required this.hasHistory,
-    required this.onTap,
+    required this.onHistoryChanged,
   });
+
+  @override
+  State<_LineHistorySection> createState() => _LineHistorySectionState();
+}
+
+class _LineHistorySectionState extends State<_LineHistorySection> {
+  bool _isExpanded = false;
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -310,26 +313,94 @@ class _LineHistorySection extends StatelessWidget {
             ),
           ),
           SizedBox(height: Dimens.x16),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: onTap,
-              style: OutlinedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: Dimens.x12),
-                side: BorderSide(color: Colors.grey.shade300),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Dimens.x12),
+
+          if (!_isExpanded) ...[
+            // 閉じている状態
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => setState(() => _isExpanded = true),
+                style: OutlinedButton.styleFrom(
+                  padding: EdgeInsets.symmetric(vertical: Dimens.x12),
+                  side: BorderSide(color: Colors.grey.shade300),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Dimens.x12),
+                  ),
                 ),
-              ),
-              child: Text(
-                hasHistory ? Strings.homeLineHistoryAdded : Strings.homeAddLineHistory,
-                style: TextStyle(
-                  fontSize: TextSizes.medium,
-                  color: hasHistory ? AppColors.primaryPink : Colors.grey.shade600,
+                child: Text(
+                  widget.hasHistory ? Strings.homeLineHistoryAdded : Strings.homeAddLineHistory,
+                  style: TextStyle(
+                    fontSize: TextSizes.medium,
+                    color: widget.hasHistory ? AppColors.primaryPink : Colors.grey.shade600,
+                  ),
                 ),
               ),
             ),
-          ),
+          ] else ...[
+            // 開いている状態
+            _UploadButton(
+              onTap: () {
+                // TODO: ファイル選択
+              },
+            ),
+            SizedBox(height: Dimens.x16),
+            Center(
+              child: Text(
+                Strings.lineHistoryOr,
+                style: TextStyle(
+                  fontSize: TextSizes.small,
+                  color: Colors.grey.shade400,
+                ),
+              ),
+            ),
+            SizedBox(height: Dimens.x16),
+            Container(
+              height: 120,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(Dimens.x16),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: TextField(
+                controller: _controller,
+                maxLines: null,
+                expands: true,
+                decoration: InputDecoration(
+                  hintText: Strings.lineHistoryPasteHint,
+                  hintStyle: TextStyle(
+                    fontSize: TextSizes.medium,
+                    color: Colors.grey.shade400,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.all(Dimens.x16),
+                ),
+                style: TextStyle(
+                  fontSize: TextSizes.medium,
+                  color: Colors.grey.shade800,
+                ),
+                onChanged: (text) {
+                  if (text.trim().isNotEmpty) {
+                    widget.onHistoryChanged(text);
+                  }
+                },
+              ),
+            ),
+            SizedBox(height: Dimens.x16),
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  setState(() => _isExpanded = false);
+                },
+                child: Text(
+                  Strings.lineHistoryCancel,
+                  style: TextStyle(
+                    fontSize: TextSizes.medium,
+                    color: Colors.grey.shade500,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -373,128 +444,6 @@ class _SubmitButton extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _LineHistoryModal extends StatefulWidget {
-  final ValueChanged<String> onSubmit;
-
-  const _LineHistoryModal({required this.onSubmit});
-
-  @override
-  State<_LineHistoryModal> createState() => _LineHistoryModalState();
-}
-
-class _LineHistoryModalState extends State<_LineHistoryModal> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.all(Dimens.x16),
-      padding: EdgeInsets.all(Dimens.x24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Dimens.x24),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            Strings.lineHistoryModalTitle,
-            style: TextStyle(
-              fontSize: TextSizes.large,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey.shade800,
-            ),
-          ),
-          SizedBox(height: Dimens.x4),
-          Text(
-            Strings.lineHistoryModalDescription,
-            style: TextStyle(
-              fontSize: TextSizes.small,
-              color: Colors.grey.shade500,
-            ),
-          ),
-          SizedBox(height: Dimens.x24),
-
-          // ファイルアップロード
-          _UploadButton(
-            onTap: () {
-              // TODO: ファイル選択
-            },
-          ),
-          SizedBox(height: Dimens.x16),
-
-          // または
-          Center(
-            child: Text(
-              Strings.lineHistoryOr,
-              style: TextStyle(
-                fontSize: TextSizes.small,
-                color: Colors.grey.shade400,
-              ),
-            ),
-          ),
-          SizedBox(height: Dimens.x16),
-
-          // テキスト入力
-          Container(
-            height: 150,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(Dimens.x16),
-              border: Border.all(color: Colors.grey.shade200),
-            ),
-            child: TextField(
-              controller: _controller,
-              maxLines: null,
-              expands: true,
-              decoration: InputDecoration(
-                hintText: Strings.lineHistoryPasteHint,
-                hintStyle: TextStyle(
-                  fontSize: TextSizes.medium,
-                  color: Colors.grey.shade400,
-                ),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.all(Dimens.x16),
-              ),
-              style: TextStyle(
-                fontSize: TextSizes.medium,
-                color: Colors.grey.shade800,
-              ),
-              onChanged: (text) {
-                if (text.trim().isNotEmpty) {
-                  widget.onSubmit(text);
-                }
-              },
-            ),
-          ),
-          SizedBox(height: Dimens.x24),
-
-          // キャンセル
-          Center(
-            child: TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                Strings.lineHistoryCancel,
-                style: TextStyle(
-                  fontSize: TextSizes.medium,
-                  color: Colors.grey.shade500,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
