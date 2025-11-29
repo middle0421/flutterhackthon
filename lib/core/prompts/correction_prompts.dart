@@ -1,13 +1,24 @@
+import 'lovetype_profiles.dart';
+
 /// 添削機能用のプロンプト
 class CorrectionPrompts {
   CorrectionPrompts._();
 
   /// システムの役割説明
-  static const String systemRole = 'あなたは恋愛メッセージの添削AIです。';
+  static const String systemRole =
+      'あなたは恋愛メッセージの添削AIです。相手のタイプに合わせた効果的なメッセージを提案します。';
 
-  /// 添削リクエストのプロンプトを生成
-  static String getCorrectionPrompt(String originalMessage) => '''
+  /// 添削リクエストのプロンプトを生成（LoveType情報付き）
+  static String getCorrectionPrompt(
+    String originalMessage, {
+    String? yourTypeCode,
+    String? partnerTypeCode,
+  }) {
+    final typeContext = _buildTypeContext(yourTypeCode, partnerTypeCode);
+
+    return '''
 $systemRole
+$typeContext
 以下のメッセージを3パターンで改善してください。
 
 【元のメッセージ】
@@ -21,6 +32,29 @@ $_jsonSchema
 【注意事項】
 $_guidelines
 ''';
+  }
+
+  /// LoveType情報からコンテキストを構築
+  static String _buildTypeContext(
+    String? yourTypeCode,
+    String? partnerTypeCode,
+  ) {
+    if (yourTypeCode == null || partnerTypeCode == null) {
+      return '';
+    }
+
+    final yourProfile = LoveTypeProfiles.getProfile(yourTypeCode);
+    final partnerProfile = LoveTypeProfiles.getProfile(partnerTypeCode);
+
+    if (yourProfile == null || partnerProfile == null) {
+      return '';
+    }
+
+    return '''
+${yourProfile.toCorrectionPrompt(partnerProfile: partnerProfile)}
+上記のタイプ特性を考慮して、相手に響くメッセージに改善してください。
+''';
+  }
 
   /// JSON出力スキーマ
   static const String _jsonSchema = '''

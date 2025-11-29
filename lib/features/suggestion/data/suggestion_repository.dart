@@ -18,16 +18,22 @@ class SuggestionRepository {
     _model = GenerativeModel(
       model: 'gemini-2.0-flash',
       apiKey: apiKey,
-      generationConfig: GenerationConfig(
-        responseMimeType: 'application/json',
-      ),
+      generationConfig: GenerationConfig(responseMimeType: 'application/json'),
     );
   }
 
-  Future<List<SuggestionResult>> getSuggestions(String receivedMessage) async {
+  Future<List<SuggestionResult>> getSuggestions(
+    String receivedMessage, {
+    String? yourTypeCode,
+    String? partnerTypeCode,
+  }) async {
     await _ensureInitialized();
 
-    final prompt = SuggestionPrompts.getSuggestionPrompt(receivedMessage);
+    final prompt = SuggestionPrompts.getSuggestionPrompt(
+      receivedMessage,
+      yourTypeCode: yourTypeCode,
+      partnerTypeCode: partnerTypeCode,
+    );
 
     try {
       final response = await _model!.generateContent([Content.text(prompt)]);
@@ -38,9 +44,10 @@ class SuggestionRepository {
       }
 
       final jsonData = jsonDecode(responseText) as Map<String, dynamic>;
-      final suggestions = (jsonData['suggestions'] as List<dynamic>)
-          .map((e) => SuggestionResult.fromJson(e as Map<String, dynamic>))
-          .toList();
+      final suggestions =
+          (jsonData['suggestions'] as List<dynamic>)
+              .map((e) => SuggestionResult.fromJson(e as Map<String, dynamic>))
+              .toList();
 
       return suggestions;
     } catch (e) {
