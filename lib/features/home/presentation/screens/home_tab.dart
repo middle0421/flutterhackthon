@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../correction/presentation/screens/correction_screen.dart';
 import '../../../mbti_selection/presentation/providers/mbti_selection_provider.dart';
 
 class HomeTab extends ConsumerWidget {
@@ -76,7 +77,11 @@ class HomeTab extends ConsumerWidget {
                 title: '返信をAI添削',
                 subtitle: 'より良い印象に改善',
                 onTap: () {
-                  // TODO: 添削画面へ
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CorrectionScreen(showBackButton: true),
+                    ),
+                  );
                 },
               ),
               SizedBox(height: Dimens.x16),

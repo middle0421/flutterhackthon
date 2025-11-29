@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../correction/presentation/screens/correction_screen.dart';
 import 'home_tab.dart';
 
 // 現在のタブインデックス
@@ -19,7 +20,7 @@ class MainScreen extends ConsumerWidget {
         index: currentIndex,
         children: const [
           HomeTab(),
-          _PlaceholderTab(title: '添削'),
+          CorrectionScreen(),
           _PlaceholderTab(title: '提案'),
           _PlaceholderTab(title: '設定'),
         ],
