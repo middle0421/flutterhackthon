@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
+import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../../core/widgets/loading_state.dart';
 import '../../domain/models/correction_suggestion.dart';
 import '../providers/correction_provider.dart';
 
@@ -213,47 +215,9 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              color: AppColors.primaryPink.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(Dimens.x24),
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryPink),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: Dimens.x24),
-          Text(
-            'AI添削中...',
-            style: TextStyle(
-              fontSize: TextSizes.large,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey.shade800,
-            ),
-          ),
-          SizedBox(height: Dimens.x8),
-          Text(
-            '最適な表現を考えています',
-            style: TextStyle(
-              fontSize: TextSizes.medium,
-              color: Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
+    return LoadingState.purple(
+      title: Strings.correctionLoading,
+      subtitle: Strings.correctionLoadingSubtitle,
     );
   }
 

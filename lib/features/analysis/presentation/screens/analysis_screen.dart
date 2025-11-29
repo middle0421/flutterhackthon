@@ -5,9 +5,13 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../../core/widgets/loading_state.dart';
 
 // 入力モード
 enum InputMode { file, text }
+
+// 分析状態
+enum AnalysisStatus { initial, loading, success, error }
 
 // 選択されたファイルの状態
 class SelectedFile {
@@ -25,6 +29,7 @@ class SelectedFile {
 final inputModeProvider = StateProvider<InputMode>((ref) => InputMode.file);
 final selectedFileProvider = StateProvider<SelectedFile?>((ref) => null);
 final textInputProvider = StateProvider<String>((ref) => '');
+final analysisStatusProvider = StateProvider<AnalysisStatus>((ref) => AnalysisStatus.initial);
 
 class AnalysisScreen extends ConsumerStatefulWidget {
   const AnalysisScreen({super.key});
@@ -44,63 +49,38 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final inputMode = ref.watch(inputModeProvider);
-    final selectedFile = ref.watch(selectedFileProvider);
-    final textInput = ref.watch(textInputProvider);
-
-    final hasContent = inputMode == InputMode.file
-        ? selectedFile != null
-        : textInput.trim().isNotEmpty;
+    final analysisStatus = ref.watch(analysisStatusProvider);
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: const _AnalysisAppBar(),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(Dimens.x24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // タブ切り替え
-                  _InputModeToggle(
-                    currentMode: inputMode,
-                    onModeChanged: (mode) {
-                      ref.read(inputModeProvider.notifier).state = mode;
-                    },
-                  ),
-                  SizedBox(height: Dimens.x16),
-
-                  // 入力エリア
-                  if (inputMode == InputMode.file)
-                    _FileInputArea(
-                      selectedFile: selectedFile,
-                      onPickFile: () => _pickFile(context),
-                      onRemoveFile: () {
-                        ref.read(selectedFileProvider.notifier).state = null;
-                      },
-                    )
-                  else
-                    _TextInputArea(
-                      controller: _textController,
-                      onChanged: (value) {
-                        ref.read(textInputProvider.notifier).state = value;
-                      },
-                    ),
-                ],
-              ),
-            ),
+      body: switch (analysisStatus) {
+        AnalysisStatus.loading => LoadingState.pink(
+            title: Strings.analysisLoading,
+            subtitle: Strings.analysisLoadingSubtitle,
           ),
-          _AnalyzeButton(
-            isEnabled: hasContent,
-            onTap: () {
-              // TODO: 分析処理
-            },
+        AnalysisStatus.success => const SizedBox.shrink(), // TODO: 結果画面
+        AnalysisStatus.error => const SizedBox.shrink(), // TODO: エラー画面
+        AnalysisStatus.initial => _InputBody(
+            textController: _textController,
+            onPickFile: () => _pickFile(context),
+            onAnalyze: _onAnalyze,
           ),
-        ],
-      ),
+      },
     );
+  }
+
+  void _onAnalyze() {
+    // ローディング状態に変更
+    ref.read(analysisStatusProvider.notifier).state = AnalysisStatus.loading;
+
+    // TODO: 実際の分析処理を実装
+    // 今はデモ用に2秒後に初期状態に戻す
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        ref.read(analysisStatusProvider.notifier).state = AnalysisStatus.initial;
+      }
+    });
   }
 
   Future<void> _pickFile(BuildContext context) async {
@@ -137,6 +117,70 @@ class _AnalysisScreenState extends ConsumerState<AnalysisScreen> {
         );
       }
     }
+  }
+}
+
+class _InputBody extends ConsumerWidget {
+  final TextEditingController textController;
+  final VoidCallback onPickFile;
+  final VoidCallback onAnalyze;
+
+  const _InputBody({
+    required this.textController,
+    required this.onPickFile,
+    required this.onAnalyze,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final inputMode = ref.watch(inputModeProvider);
+    final selectedFile = ref.watch(selectedFileProvider);
+    final textInput = ref.watch(textInputProvider);
+
+    final hasContent = inputMode == InputMode.file
+        ? selectedFile != null
+        : textInput.trim().isNotEmpty;
+
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(Dimens.x24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _InputModeToggle(
+                  currentMode: inputMode,
+                  onModeChanged: (mode) {
+                    ref.read(inputModeProvider.notifier).state = mode;
+                  },
+                ),
+                SizedBox(height: Dimens.x16),
+                if (inputMode == InputMode.file)
+                  _FileInputArea(
+                    selectedFile: selectedFile,
+                    onPickFile: onPickFile,
+                    onRemoveFile: () {
+                      ref.read(selectedFileProvider.notifier).state = null;
+                    },
+                  )
+                else
+                  _TextInputArea(
+                    controller: textController,
+                    onChanged: (value) {
+                      ref.read(textInputProvider.notifier).state = value;
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        _AnalyzeButton(
+          isEnabled: hasContent,
+          onTap: onAnalyze,
+        ),
+      ],
+    );
   }
 }
 

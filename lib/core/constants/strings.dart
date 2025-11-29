@@ -88,4 +88,6 @@ class Strings {
 11:42\t相手\tいいね！何見たい？''';
   static const String analysisButton = '分析する';
   static String analysisCharCount(int count) => '$count 文字読み込み完了';
+  static const String analysisLoading = 'AI分析中...';
+  static const String analysisLoadingSubtitle = 'やり取りを詳しく分析しています';
 }

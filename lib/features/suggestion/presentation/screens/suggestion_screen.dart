@@ -5,6 +5,7 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../../core/widgets/loading_state.dart';
 import '../../domain/models/suggestion_result.dart';
 import '../providers/suggestion_provider.dart';
 
@@ -27,7 +28,10 @@ class SuggestionScreen extends ConsumerWidget {
       case SuggestionStatus.initial:
         return const SizedBox.shrink();
       case SuggestionStatus.loading:
-        return const _LoadingState();
+        return LoadingState.pink(
+          title: Strings.suggestionLoading,
+          subtitle: Strings.suggestionLoadingSubtitle,
+        );
       case SuggestionStatus.success:
         return _ResultState(state: state);
       case SuggestionStatus.error:
@@ -84,55 +88,6 @@ class _SuggestionAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-class _LoadingState extends StatelessWidget {
-  const _LoadingState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              color: AppColors.primaryPurple.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(Dimens.x24),
-            ),
-            child: Center(
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryPurple),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: Dimens.x24),
-          Text(
-            Strings.suggestionLoading,
-            style: TextStyle(
-              fontSize: TextSizes.large,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey.shade800,
-            ),
-          ),
-          SizedBox(height: Dimens.x8),
-          Text(
-            Strings.suggestionLoadingSubtitle,
-            style: TextStyle(
-              fontSize: TextSizes.medium,
-              color: Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _ResultState extends StatelessWidget {
   final SuggestionState state;
