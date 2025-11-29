@@ -18,17 +18,22 @@ class CorrectionRepository {
     _model = GenerativeModel(
       model: 'gemini-2.0-flash',
       apiKey: apiKey,
-      generationConfig: GenerationConfig(
-        responseMimeType: 'application/json',
-      ),
+      generationConfig: GenerationConfig(responseMimeType: 'application/json'),
     );
   }
 
   Future<List<CorrectionSuggestion>> getCorrectionSuggestions(
-      String originalMessage) async {
+    String originalMessage, {
+    String? yourTypeCode,
+    String? partnerTypeCode,
+  }) async {
     await _ensureInitialized();
 
-    final prompt = CorrectionPrompts.getCorrectionPrompt(originalMessage);
+    final prompt = CorrectionPrompts.getCorrectionPrompt(
+      originalMessage,
+      yourTypeCode: yourTypeCode,
+      partnerTypeCode: partnerTypeCode,
+    );
 
     try {
       final response = await _model!.generateContent([Content.text(prompt)]);
@@ -39,9 +44,12 @@ class CorrectionRepository {
       }
 
       final jsonData = jsonDecode(responseText) as Map<String, dynamic>;
-      final suggestions = (jsonData['suggestions'] as List<dynamic>)
-          .map((e) => CorrectionSuggestion.fromJson(e as Map<String, dynamic>))
-          .toList();
+      final suggestions =
+          (jsonData['suggestions'] as List<dynamic>)
+              .map(
+                (e) => CorrectionSuggestion.fromJson(e as Map<String, dynamic>),
+              )
+              .toList();
 
       return suggestions;
     } catch (e) {
