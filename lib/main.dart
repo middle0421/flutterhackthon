@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'features/chat/presentation/screens/chat_screen.dart';
+import 'features/home/presentation/screens/main_screen.dart';
 import 'features/mbti_selection/presentation/screens/mbti_selection_screen.dart' show LoveTypeSelectionScreen;
 import 'features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
 }
 
 // アプリのフロー状態
-enum AppFlowState { onboarding, mbtiSelection, chat }
+enum AppFlowState { onboarding, mbtiSelection, home }
 
 final appFlowProvider = StateProvider<AppFlowState>((ref) => AppFlowState.onboarding);
 
@@ -54,9 +54,9 @@ class AppStartup extends ConsumerWidget {
 
     return isCompleted.when(
       data: (completed) {
-        // 既にオンボーディング完了済みならチャットへ
+        // 既にオンボーディング完了済みならホームへ
         if (completed && flowState == AppFlowState.onboarding) {
-          return const ChatScreen();
+          return const MainScreen();
         }
 
         // フローに従って画面を表示
@@ -71,17 +71,17 @@ class AppStartup extends ConsumerWidget {
             return LoveTypeSelectionScreen(
               onComplete: () async {
                 await ref.read(onboardingRepositoryProvider).setCompleted();
-                ref.read(appFlowProvider.notifier).state = AppFlowState.chat;
+                ref.read(appFlowProvider.notifier).state = AppFlowState.home;
               },
             );
-          case AppFlowState.chat:
-            return const ChatScreen();
+          case AppFlowState.home:
+            return const MainScreen();
         }
       },
       loading: () => const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       ),
-      error: (_, __) => const ChatScreen(),
+      error: (_, __) => const MainScreen(),
     );
   }
 }
