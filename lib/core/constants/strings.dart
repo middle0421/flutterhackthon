@@ -31,4 +31,42 @@ class Strings {
   // ========== LoveType選択 ==========
   static const String loveTypeTitle = '相手のLoveTypeを設定';
   static const String loveTypeSubtitle = '気になる人のタイプを選択してください';
+
+  // ========== ナビゲーション ==========
+  static const String navHome = 'ホーム';
+  static const String navAiAssist = '添削・提案';
+  static const String navSettings = '設定';
+
+  // ========== AI添削・提案選択 ==========
+  static const String aiAssistTitle = '添削・提案';
+  static const String aiAssistSubtitle = 'どちらの機能を使いますか？';
+  static const String aiAssistCorrectionTitle = '返信の添削';
+  static const String aiAssistCorrectionSubtitle = '送りたいメッセージをより良く改善';
+  static const String aiAssistSuggestionTitle = '返信の提案';
+  static const String aiAssistSuggestionSubtitle = '相手のメッセージに対する返信案を作成';
+
+  // ========== 添削 ==========
+  static const String correctionTitle = '返信の添削';
+  static const String correctionInputLabel = '送りたいメッセージを入力してください';
+  static const String correctionInputHint = '例：今日暇だったら映画でも見に行かない？';
+  static const String correctionSubmitButton = 'AIに添削してもらう';
+  static const String correctionLoading = 'AI添削中...';
+  static const String correctionLoadingSubtitle = '最適な表現を考えています';
+  static const String correctionTapToEdit = 'タップして編集';
+  static String correctionSuggestionCount(int count) => '$countパターンの改善案を考えました';
+  static const String correctionCopy = 'コピー';
+  static const String correctionCopied = 'コピーしました';
+  static const String correctionReplyPrediction = '返信予測';
+  static const String correctionErrorTitle = 'エラーが発生しました';
+  static const String correctionErrorRetry = '再度お試しください';
+  static const String correctionBack = '戻る';
+
+  // ========== 提案 ==========
+  static const String suggestionTitle = '返信の提案';
+  static const String suggestionInputLabel = '相手から届いたメッセージを入力してください';
+  static const String suggestionInputHint = '例：今度の週末、一緒に映画行かない？';
+  static const String suggestionSubmitButton = 'AIに提案してもらう';
+  static const String suggestionLoading = 'AI提案中...';
+  static const String suggestionLoadingSubtitle = '最適な返信を考えています';
+  static String suggestionCount(int count) => '$countパターンの返信案を考えました';
 }

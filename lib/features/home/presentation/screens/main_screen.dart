@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
+import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
-import '../../../correction/presentation/screens/correction_screen.dart';
+import '../../../ai_assist/presentation/screens/ai_assist_selection_screen.dart';
 import 'home_tab.dart';
 
 // 現在のタブインデックス
@@ -18,23 +20,16 @@ class MainScreen extends ConsumerWidget {
     return Scaffold(
       body: IndexedStack(
         index: currentIndex,
-        children: const [
-          HomeTab(),
-          CorrectionScreen(),
-          _PlaceholderTab(title: '提案'),
-          _PlaceholderTab(title: '設定'),
+        children: [
+          const HomeTab(),
+          const AiAssistSelectionScreen(),
+          _PlaceholderTab(title: Strings.navSettings),
         ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
+          boxShadow: AppDecorations.navBarShadow,
         ),
         child: SafeArea(
           child: Padding(
@@ -48,30 +43,23 @@ class MainScreen extends ConsumerWidget {
                 _NavItem(
                   icon: Icons.home_outlined,
                   activeIcon: Icons.home,
-                  label: 'ホーム',
+                  label: Strings.navHome,
                   isSelected: currentIndex == 0,
                   onTap: () => ref.read(currentTabProvider.notifier).state = 0,
                 ),
                 _NavItem(
-                  icon: Icons.edit_outlined,
-                  activeIcon: Icons.edit,
-                  label: '添削',
+                  icon: Icons.auto_awesome_outlined,
+                  activeIcon: Icons.auto_awesome,
+                  label: Strings.navAiAssist,
                   isSelected: currentIndex == 1,
                   onTap: () => ref.read(currentTabProvider.notifier).state = 1,
                 ),
                 _NavItem(
-                  icon: Icons.chat_bubble_outline,
-                  activeIcon: Icons.chat_bubble,
-                  label: '提案',
-                  isSelected: currentIndex == 2,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 2,
-                ),
-                _NavItem(
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings,
-                  label: '設定',
-                  isSelected: currentIndex == 3,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 3,
+                  label: Strings.navSettings,
+                  isSelected: currentIndex == 2,
+                  onTap: () => ref.read(currentTabProvider.notifier).state = 2,
                 ),
               ],
             ),
@@ -97,8 +85,6 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
-  static const _primaryPink = Color(0xFFEC407A);
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -109,7 +95,7 @@ class _NavItem extends StatelessWidget {
         children: [
           Icon(
             isSelected ? activeIcon : icon,
-            color: isSelected ? _primaryPink : Colors.grey.shade400,
+            color: isSelected ? AppColors.primaryPink : Colors.grey.shade400,
             size: Dimens.x24,
           ),
           SizedBox(height: Dimens.x4),
@@ -117,7 +103,7 @@ class _NavItem extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: TextSizes.extraSmall,
-              color: isSelected ? _primaryPink : Colors.grey.shade400,
+              color: isSelected ? AppColors.primaryPink : Colors.grey.shade400,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
@@ -135,6 +121,7 @@ class _PlaceholderTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.backgroundLight,
       body: Center(
         child: Text(
           title,
