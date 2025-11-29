@@ -52,14 +52,14 @@ class MainScreen extends ConsumerWidget {
                   icon: Icons.analytics_outlined,
                   activeIcon: Icons.analytics,
                   label: Strings.navAnalysis,
-                  isSelected: currentIndex == 2,
+                  isSelected: currentIndex == 1,
                   onTap: () => ref.read(currentTabProvider.notifier).state = 1,
                 ),
                 _NavItem(
                   icon: Icons.auto_awesome_outlined,
                   activeIcon: Icons.auto_awesome,
                   label: Strings.navAiAssist,
-                  isSelected: currentIndex == 1,
+                  isSelected: currentIndex == 2,
                   onTap: () => ref.read(currentTabProvider.notifier).state = 2,
                 ),
                 _NavItem(
