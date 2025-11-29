@@ -5,6 +5,7 @@ import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
 import '../../../ai_assist/presentation/screens/ai_assist_selection_screen.dart';
+import '../../../analysis/presentation/screens/analysis_screen.dart';
 import 'home_tab.dart';
 
 // 現在のタブインデックス
@@ -22,7 +23,7 @@ class MainScreen extends ConsumerWidget {
         index: currentIndex,
         children: [
           const HomeTab(),
-          _PlaceholderTab(title: Strings.navAnalysis),
+          const AnalysisScreen(),
           const AiAssistSelectionScreen(),
           _PlaceholderTab(title: Strings.navSettings),
         ],

@@ -45,6 +45,9 @@ dependencies:
   # Storage
   shared_preferences: ^2.3.3
 
+  # File Picker
+  file_picker: ^8.1.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

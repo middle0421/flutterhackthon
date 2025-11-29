@@ -74,9 +74,18 @@ class Strings {
 
   // ========== 分析 ==========
   static const String analysisTitle = '脈あり診断';
+  static const String analysisTabFile = 'ファイル';
+  static const String analysisTabText = 'テキスト入力';
   static const String analysisUploadLabel = 'LINEトーク履歴ファイルをアップロード';
   static const String analysisClickToSelect = 'クリックしてファイルを選択';
   static const String analysisFileFormat = '.txt形式のLINE履歴';
+  static const String analysisTextHint = '''LINEのトーク履歴を貼り付けてください
+
+例：
+2022/08/17(水)
+11:37\t相手\tこんにちは！
+11:41\tあなた\t今度映画見に行かない？
+11:42\t相手\tいいね！何見たい？''';
   static const String analysisButton = '分析する';
   static String analysisCharCount(int count) => '$count 文字読み込み完了';
 }
