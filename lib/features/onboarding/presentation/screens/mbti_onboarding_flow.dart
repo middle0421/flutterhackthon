@@ -17,7 +17,7 @@ class MbtiOnboardingFlow extends ConsumerStatefulWidget {
 }
 
 class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
-  int _currentStep = 0; // 0: あなた, 1: 相手, 2: 結果
+  int _currentStep = 0; // 0: あなた, 1: 相手, 2: ローディング, 3: 結果
   LoveType? _yourMbti;
   LoveType? _partnerMbti;
 
@@ -27,6 +27,8 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
         return Strings.homeYourMbti;
       case 1:
         return Strings.homePartnerMbti;
+      case 2:
+        return '診断中...';
       default:
         return '診断結果';
     }
@@ -43,7 +45,8 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
     }
   }
 
-  LoveType? get _currentSelection => _currentStep == 0 ? _yourMbti : _partnerMbti;
+  LoveType? get _currentSelection =>
+      _currentStep == 0 ? _yourMbti : _partnerMbti;
 
   void _onTypeSelected(LoveType type) {
     setState(() {
@@ -55,30 +58,38 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
     });
   }
 
-  void _onNext() {
+  void _onNext() async {
     if (_currentStep == 0 && _yourMbti != null) {
       setState(() => _currentStep = 1);
     } else if (_currentStep == 1 && _partnerMbti != null) {
       // 両方の選択を保存
       ref.read(yourMbtiProvider.notifier).state = _yourMbti;
       ref.read(partnerMbtiProvider.notifier).state = _partnerMbti;
-      // 結果画面へ
+      // ローディング画面へ
       setState(() => _currentStep = 2);
+      // 2秒後に結果画面へ
+      await Future.delayed(const Duration(seconds: 2));
+      if (mounted) {
+        setState(() => _currentStep = 3);
+      }
     }
   }
 
   void _onBack() {
     if (_currentStep == 1) {
       setState(() => _currentStep = 0);
-    } else if (_currentStep == 2) {
-      setState(() => _currentStep = 1);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // ステップ3: 結果画面
+    // ステップ3: ローディング画面
     if (_currentStep == 2) {
+      return _LoadingStep();
+    }
+
+    // ステップ4: 結果画面
+    if (_currentStep == 3) {
       return _ResultStep(
         yourMbti: _yourMbti!,
         partnerMbti: _partnerMbti!,
@@ -91,12 +102,13 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
       appBar: AppBar(
         backgroundColor: const Color(0xFFFCE4EC),
         elevation: 0,
-        leading: _currentStep == 1
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.black87),
-                onPressed: _onBack,
-              )
-            : null,
+        leading:
+            _currentStep == 1
+                ? IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.black87),
+                  onPressed: _onBack,
+                )
+                : null,
         title: Text(
           _title,
           style: TextStyle(
@@ -111,10 +123,7 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFFCE4EC),
-              Color(0xFFF3E5F5),
-            ],
+            colors: [Color(0xFFFCE4EC), Color(0xFFF3E5F5)],
           ),
         ),
         child: SafeArea(
@@ -139,12 +148,13 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
                 // グリッド
                 Expanded(
                   child: GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 4,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.9,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: 0.9,
+                        ),
                     itemCount: loveTypes.length,
                     itemBuilder: (context, index) {
                       final type = loveTypes[index];
@@ -170,12 +180,14 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
                   child: ElevatedButton(
                     onPressed: _currentSelection != null ? _onNext : null,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: _currentSelection != null
-                          ? AppColors.primaryPink
-                          : Colors.grey.shade300,
-                      foregroundColor: _currentSelection != null
-                          ? Colors.white
-                          : Colors.grey.shade500,
+                      backgroundColor:
+                          _currentSelection != null
+                              ? AppColors.primaryPink
+                              : Colors.grey.shade300,
+                      foregroundColor:
+                          _currentSelection != null
+                              ? Colors.white
+                              : Colors.grey.shade500,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(Dimens.x32),
                       ),
@@ -204,10 +216,7 @@ class _StepIndicator extends StatelessWidget {
   final int currentStep;
   final int totalSteps;
 
-  const _StepIndicator({
-    required this.currentStep,
-    this.totalSteps = 3,
-  });
+  const _StepIndicator({required this.currentStep, this.totalSteps = 3});
 
   @override
   Widget build(BuildContext context) {
@@ -217,14 +226,16 @@ class _StepIndicator extends StatelessWidget {
         Expanded(
           child: Container(
             height: 2,
-            color: currentStep >= 1 ? AppColors.primaryPink : Colors.grey.shade300,
+            color:
+                currentStep >= 1 ? AppColors.primaryPink : Colors.grey.shade300,
           ),
         ),
         _StepDot(isActive: currentStep >= 1, label: '2'),
         Expanded(
           child: Container(
             height: 2,
-            color: currentStep >= 2 ? AppColors.primaryPink : Colors.grey.shade300,
+            color:
+                currentStep >= 2 ? AppColors.primaryPink : Colors.grey.shade300,
           ),
         ),
         _StepDot(isActive: currentStep >= 2, label: '3'),
@@ -285,9 +296,10 @@ class _LoveTypeCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(Dimens.x16),
-              border: isSelected
-                  ? Border.all(color: AppColors.primaryPink, width: 2)
-                  : null,
+              border:
+                  isSelected
+                      ? Border.all(color: AppColors.primaryPink, width: 2)
+                      : null,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.08),
@@ -302,7 +314,8 @@ class _LoveTypeCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: TextSizes.medium,
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? AppColors.primaryPink : Colors.grey.shade700,
+                  color:
+                      isSelected ? AppColors.primaryPink : Colors.grey.shade700,
                 ),
               ),
             ),
@@ -374,7 +387,94 @@ class _DescriptionCard extends StatelessWidget {
   }
 }
 
-// ステップ3: 結果画面
+// ローディング画面
+class _LoadingStep extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFFCE4EC), Color(0xFFF3E5F5)],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.all(Dimens.x24),
+                child: _StepIndicator(currentStep: 2, totalSteps: 3),
+              ),
+              Expanded(
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // ハートアニメーション
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0.8, end: 1.2),
+                        duration: const Duration(milliseconds: 800),
+                        curve: Curves.easeInOut,
+                        builder: (context, scale, child) {
+                          return Transform.scale(scale: scale, child: child);
+                        },
+                        child: Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryPink.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.favorite,
+                            size: 50,
+                            color: AppColors.primaryPink,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: Dimens.x32),
+                      Text(
+                        '相性を診断中...',
+                        style: TextStyle(
+                          fontSize: TextSizes.large,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade800,
+                        ),
+                      ),
+                      SizedBox(height: Dimens.x8),
+                      Text(
+                        'お二人の相性を分析しています',
+                        style: TextStyle(
+                          fontSize: TextSizes.medium,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      SizedBox(height: Dimens.x32),
+                      SizedBox(
+                        width: 40,
+                        height: 40,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 3,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryPink,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// 結果画面
 class _ResultStep extends StatelessWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
@@ -390,54 +490,74 @@ class _ResultStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          '診断結果',
-          style: TextStyle(
-            fontSize: TextSizes.large,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey.shade800,
-          ),
-        ),
-      ),
-      body: SingleChildScrollView(
+      body: SafeArea(
         child: Column(
           children: [
-            // スコアカード
-            _ScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
-            // 相性分析
-            _CompatibilityCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
-            SizedBox(height: Dimens.x24),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(Dimens.x24),
-          child: SizedBox(
-            width: double.infinity,
-            height: Dimens.x56,
-            child: ElevatedButton(
-              onPressed: onComplete,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryPink,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(Dimens.x32),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                'はじめる',
-                style: TextStyle(
-                  fontSize: TextSizes.medium,
-                  fontWeight: FontWeight.w600,
+            // ステップインジケーター
+            Padding(
+              padding: EdgeInsets.all(Dimens.x24),
+              child: _StepIndicator(currentStep: 2, totalSteps: 3),
+            ),
+            // タイトル
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: Dimens.x24),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '診断結果',
+                  style: TextStyle(
+                    fontSize: TextSizes.large,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey.shade800,
+                  ),
                 ),
               ),
             ),
-          ),
+            SizedBox(height: Dimens.x8),
+            // コンテンツ
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    // スコアカード
+                    _ScoreCard(yourMbti: yourMbti, partnerMbti: partnerMbti),
+                    // 相性分析
+                    _CompatibilityCard(
+                      yourMbti: yourMbti,
+                      partnerMbti: partnerMbti,
+                    ),
+                    SizedBox(height: Dimens.x24),
+                  ],
+                ),
+              ),
+            ),
+            // はじめるボタン
+            Padding(
+              padding: EdgeInsets.all(Dimens.x24),
+              child: SizedBox(
+                width: double.infinity,
+                height: Dimens.x56,
+                child: ElevatedButton(
+                  onPressed: onComplete,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryPink,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Dimens.x32),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'はじめる',
+                    style: TextStyle(
+                      fontSize: TextSizes.medium,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -448,10 +568,7 @@ class _ScoreCard extends StatelessWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
 
-  const _ScoreCard({
-    required this.yourMbti,
-    required this.partnerMbti,
-  });
+  const _ScoreCard({required this.yourMbti, required this.partnerMbti});
 
   @override
   Widget build(BuildContext context) {
@@ -499,7 +616,8 @@ class _ScoreCard extends StatelessWidget {
           ),
           SizedBox(height: Dimens.x8),
           ShaderMask(
-            shaderCallback: (bounds) => AppColors.primaryGradient.createShader(bounds),
+            shaderCallback:
+                (bounds) => AppColors.primaryGradient.createShader(bounds),
             child: Text(
               '78%',
               style: TextStyle(
@@ -528,10 +646,7 @@ class _TypeBadge extends StatelessWidget {
   final LoveType type;
   final String label;
 
-  const _TypeBadge({
-    required this.type,
-    required this.label,
-  });
+  const _TypeBadge({required this.type, required this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -572,10 +687,7 @@ class _CompatibilityCard extends StatelessWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
 
-  const _CompatibilityCard({
-    required this.yourMbti,
-    required this.partnerMbti,
-  });
+  const _CompatibilityCard({required this.yourMbti, required this.partnerMbti});
 
   @override
   Widget build(BuildContext context) {
@@ -628,17 +740,18 @@ class _AdviceItem extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _AdviceItem({
-    required this.icon,
-    required this.text,
-  });
+  const _AdviceItem({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: Colors.white.withValues(alpha: 0.8), size: Dimens.x20),
+        Icon(
+          icon,
+          color: Colors.white.withValues(alpha: 0.8),
+          size: Dimens.x20,
+        ),
         SizedBox(width: Dimens.x12),
         Expanded(
           child: Text(
