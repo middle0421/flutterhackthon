@@ -38,6 +38,27 @@ class Strings {
   static const String navAnalysis = '分析';
   static const String navSettings = '設定';
 
+  // ========== ホーム（脈あり診断） ==========
+  static const String homeTitle = '脈あり診断';
+  static const String homeSubtitle = 'あなたと相手のタイプを教えてください';
+  static const String homeYourMbti = 'あなたの恋愛MBTI';
+  static const String homePartnerMbti = '相手の恋愛MBTI';
+  static const String homeYourMbtiHint = 'あなたのMBTIを選択';
+  static const String homePartnerMbtiHint = '相手のMBTIを選択';
+  static const String homeLineHistoryTitle = 'LINE履歴で精度アップ（任意）';
+  static const String homeLineHistoryDescription = '履歴を入れると、より詳しい脈あり度が分かります';
+  static const String homeAddLineHistory = '+ LINE履歴を追加する';
+  static const String homeSubmitButton = '脈あり度を見る';
+  static const String homeLineHistoryAdded = 'LINE履歴を追加しました';
+  // LINE履歴モーダル
+  static const String lineHistoryModalTitle = 'LINE履歴で精度アップ（任意）';
+  static const String lineHistoryModalDescription = '履歴を入れると、より詳しい脈あり度が分かります';
+  static const String lineHistoryUpload = 'ファイルをアップロード';
+  static const String lineHistoryUploadFormat = '.txt形式';
+  static const String lineHistoryOr = 'または';
+  static const String lineHistoryPasteHint = 'LINEのトーク履歴を貼り付け';
+  static const String lineHistoryCancel = 'キャンセル';
+
   // ========== AI添削・提案 ==========
   static const String aiAssistTitle = '添削・提案';
   static const String aiAssistTabCorrection = '添削';
