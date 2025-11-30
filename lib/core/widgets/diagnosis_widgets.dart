@@ -206,7 +206,7 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
       ),
       padding: EdgeInsets.symmetric(
         horizontal: Dimens.x8,
-        vertical: Dimens.x24,
+        vertical: Dimens.x16,
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -221,28 +221,6 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
       ),
       child: Column(
         children: [
-          // 二人のタイプ表示
-          // Row(
-          //   children: [
-          //     Expanded(child: _TypeCard(type: widget.yourMbti, label: 'あなた')),
-          //     Container(
-          //       width: Dimens.x40,
-          //       height: Dimens.x40,
-          //       decoration: BoxDecoration(
-          //         gradient: AppColors.primaryGradient,
-          //         shape: BoxShape.circle,
-          //       ),
-          //       child: Icon(
-          //         Icons.favorite,
-          //         color: Colors.white,
-          //         size: Dimens.x24,
-          //       ),
-          //     ),
-          //     Expanded(child: _TypeCard(type: widget.partnerMbti, label: '相手')),
-          //   ],
-          // ),
-          // SizedBox(height: Dimens.x24),
-
           // 相性スコア
           Text(
             '相性度',
@@ -338,7 +316,7 @@ class DiagnosisCompatibilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
-      padding: EdgeInsets.all(Dimens.x24),
+      padding: EdgeInsets.all(Dimens.x12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
@@ -430,7 +408,7 @@ class DiagnosisApproachCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
-      padding: EdgeInsets.all(Dimens.x24),
+      padding: EdgeInsets.all(Dimens.x12),
       decoration: BoxDecoration(
         gradient: AppColors.primaryGradient,
         borderRadius: BorderRadius.circular(Dimens.x16),
@@ -485,7 +463,7 @@ class _ApproachItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(Dimens.x16),
+      padding: EdgeInsets.all(Dimens.x12),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(Dimens.x12),
@@ -552,7 +530,7 @@ class DiagnosisSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: Dimens.x16),
-      padding: EdgeInsets.all(Dimens.x24),
+      padding: EdgeInsets.all(Dimens.x12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),

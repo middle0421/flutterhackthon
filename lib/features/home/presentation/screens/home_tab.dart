@@ -10,6 +10,7 @@ import '../../domain/models/diagnosis_result.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
 import '../../../mbti_selection/presentation/screens/mbti_selection_screen.dart';
 import 'diagnosis_result_screen.dart';
+import 'main_screen.dart';
 
 // 自分のMBTI
 final yourMbtiProvider = StateProvider<LoveType?>((ref) => null);
@@ -150,10 +151,19 @@ class HomeTab extends ConsumerWidget {
       ),
       body:
           showDiagnosisResult
-              ? DiagnosisResultContent(
-                yourMbti: yourMbti,
-                partnerMbti: partnerMbti,
-                result: diagnosisResult,
+              ? SingleChildScrollView(
+                child: Column(
+                  children: [
+                    DiagnosisResultContent(
+                      yourMbti: yourMbti,
+                      partnerMbti: partnerMbti,
+                      result: diagnosisResult,
+                    ),
+                    // この診断を活かそうセクション
+                    _UseDiagnosisSection(partnerMbti: partnerMbti),
+                    SizedBox(height: Dimens.x24),
+                  ],
+                ),
               )
               : Column(
                 children: [
@@ -720,6 +730,130 @@ class _RecentContextSectionState extends State<_RecentContextSection> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// この診断を活かそうセクション
+class _UseDiagnosisSection extends ConsumerWidget {
+  final LoveType partnerMbti;
+
+  const _UseDiagnosisSection({required this.partnerMbti});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      margin: Dimens.cardMargin,
+      padding: EdgeInsets.all(Dimens.x12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(Dimens.cardBorderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ヘッダー
+          Row(
+            children: [
+              Container(
+                width: Dimens.x48,
+                height: Dimens.x48,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryPink.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(Dimens.x12),
+                ),
+                child: Icon(
+                  Icons.edit_outlined,
+                  color: AppColors.primaryPink,
+                  size: Dimens.x24,
+                ),
+              ),
+              SizedBox(width: Dimens.x16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'この診断を活かそう',
+                      style: TextStyle(
+                        fontSize: TextSizes.medium,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey.shade800,
+                      ),
+                    ),
+                    SizedBox(height: Dimens.x4),
+                    Text(
+                      '${partnerMbti.code}タイプに最適なメッセージを作成',
+                      style: TextStyle(
+                        fontSize: TextSizes.small,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: Dimens.x16),
+          // ボタン
+          GestureDetector(
+            onTap: () {
+              // 添削・提案タブに移動
+              ref.read(currentTabProvider.notifier).state = 1;
+            },
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: Dimens.x12,
+                vertical: Dimens.x16,
+              ),
+              decoration: BoxDecoration(
+                gradient: AppColors.primaryGradient,
+                borderRadius: BorderRadius.circular(Dimens.x12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      '添削・提案で最適なメッセージを作る',
+                      style: TextStyle(
+                        fontSize: TextSizes.medium,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  SizedBox(width: Dimens.x8),
+                  Icon(
+                    Icons.arrow_forward,
+                    color: Colors.white,
+                    size: Dimens.x20,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: Dimens.x12),
+          // 説明文
+          Text(
+            '診断結果を基に、相手に響くメッセージを提案します',
+            style: TextStyle(
+              fontSize: TextSizes.small,
+              color: Colors.grey.shade500,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }
