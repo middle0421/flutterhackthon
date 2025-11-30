@@ -14,6 +14,14 @@ class LoveType {
     required this.icon,
     required this.emoji,
   });
+
+  /// コードから LoveType を取得
+  static LoveType fromCode(String code) {
+    return loveTypes.firstWhere(
+      (type) => type.code == code,
+      orElse: () => loveTypes.first,
+    );
+  }
 }
 
 const loveTypes = [

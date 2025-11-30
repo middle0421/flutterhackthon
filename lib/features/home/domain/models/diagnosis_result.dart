@@ -11,6 +11,13 @@ class DiagnosisApproach {
       description: json['description'] as String? ?? '',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'title': title,
+      'description': description,
+    };
+  }
 }
 
 /// 診断結果のモデル
@@ -47,5 +54,15 @@ class DiagnosisResult {
           [],
       summary: json['summary'] as String? ?? '',
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'compatibilityScore': compatibilityScore,
+      'compatibilityTitle': compatibilityTitle,
+      'compatibilityPoints': compatibilityPoints,
+      'approaches': approaches.map((e) => e.toJson()).toList(),
+      'summary': summary,
+    };
   }
 }

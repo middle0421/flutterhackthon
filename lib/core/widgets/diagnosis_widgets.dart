@@ -184,10 +184,7 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
     _scoreAnimation = Tween<double>(
       begin: 0,
       end: widget.score.toDouble(),
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) _controller.forward();
@@ -225,26 +222,26 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
       child: Column(
         children: [
           // 二人のタイプ表示
-          Row(
-            children: [
-              Expanded(child: _TypeCard(type: widget.yourMbti, label: 'あなた')),
-              Container(
-                width: Dimens.x40,
-                height: Dimens.x40,
-                decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.favorite,
-                  color: Colors.white,
-                  size: Dimens.x24,
-                ),
-              ),
-              Expanded(child: _TypeCard(type: widget.partnerMbti, label: '相手')),
-            ],
-          ),
-          SizedBox(height: Dimens.x24),
+          // Row(
+          //   children: [
+          //     Expanded(child: _TypeCard(type: widget.yourMbti, label: 'あなた')),
+          //     Container(
+          //       width: Dimens.x40,
+          //       height: Dimens.x40,
+          //       decoration: BoxDecoration(
+          //         gradient: AppColors.primaryGradient,
+          //         shape: BoxShape.circle,
+          //       ),
+          //       child: Icon(
+          //         Icons.favorite,
+          //         color: Colors.white,
+          //         size: Dimens.x24,
+          //       ),
+          //     ),
+          //     Expanded(child: _TypeCard(type: widget.partnerMbti, label: '相手')),
+          //   ],
+          // ),
+          // SizedBox(height: Dimens.x24),
 
           // 相性スコア
           Text(
@@ -259,8 +256,8 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
             animation: _scoreAnimation,
             builder: (context, child) {
               return ShaderMask(
-                shaderCallback: (bounds) =>
-                    AppColors.primaryGradient.createShader(bounds),
+                shaderCallback:
+                    (bounds) => AppColors.primaryGradient.createShader(bounds),
                 child: Text(
                   '${_scoreAnimation.value.toInt()}%',
                   style: TextStyle(
@@ -286,9 +283,7 @@ class _DiagnosisScoreCardState extends State<DiagnosisScoreCard>
           AnimatedBuilder(
             animation: _scoreAnimation,
             builder: (context, child) {
-              return _ScoreProgressBar(
-                progress: _scoreAnimation.value / 100,
-              );
+              return _ScoreProgressBar(progress: _scoreAnimation.value / 100);
             },
           ),
         ],

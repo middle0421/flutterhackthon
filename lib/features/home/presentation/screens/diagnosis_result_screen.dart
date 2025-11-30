@@ -134,7 +134,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
             width: double.infinity,
             height: Dimens.x56,
             child: ElevatedButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(context, _result),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryPink,
                 foregroundColor: Colors.white,
@@ -163,7 +163,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
       elevation: 0,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back, color: Colors.black87),
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => Navigator.pop(context, _result),
       ),
       title: Text(
         '診断結果',

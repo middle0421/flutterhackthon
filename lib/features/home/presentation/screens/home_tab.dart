@@ -4,6 +4,9 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/dimens.dart';
 import '../../../../core/constants/strings.dart';
 import '../../../../core/constants/text_sizes.dart';
+import '../../../../core/widgets/diagnosis_widgets.dart';
+import '../../data/diagnosis_storage.dart';
+import '../../domain/models/diagnosis_result.dart';
 import '../../../mbti_selection/domain/models/mbti_type.dart';
 import '../../../mbti_selection/presentation/screens/mbti_selection_screen.dart';
 import 'diagnosis_result_screen.dart';
@@ -14,6 +17,37 @@ final yourMbtiProvider = StateProvider<LoveType?>((ref) => null);
 final partnerMbtiProvider = StateProvider<LoveType?>((ref) => null);
 // LINE履歴
 final lineHistoryProvider = StateProvider<String?>((ref) => null);
+// 診断結果
+final diagnosisResultProvider = StateProvider<DiagnosisResult?>((ref) => null);
+// 診断結果ストレージ
+final diagnosisStorageProvider = Provider((ref) => DiagnosisStorage());
+
+/// 保存された診断結果を読み込む
+Future<void> loadSavedDiagnosis(WidgetRef ref) async {
+  final storage = ref.read(diagnosisStorageProvider);
+  final savedData = await storage.load();
+  if (savedData != null) {
+    ref.read(yourMbtiProvider.notifier).state = savedData.yourMbti;
+    ref.read(partnerMbtiProvider.notifier).state = savedData.partnerMbti;
+    ref.read(diagnosisResultProvider.notifier).state = savedData.result;
+  }
+}
+
+/// 診断結果を保存
+Future<void> saveDiagnosis(WidgetRef ref) async {
+  final yourMbti = ref.read(yourMbtiProvider);
+  final partnerMbti = ref.read(partnerMbtiProvider);
+  final result = ref.read(diagnosisResultProvider);
+
+  if (yourMbti != null && partnerMbti != null && result != null) {
+    final storage = ref.read(diagnosisStorageProvider);
+    await storage.save(SavedDiagnosisData(
+      yourMbti: yourMbti,
+      partnerMbti: partnerMbti,
+      result: result,
+    ));
+  }
+}
 
 class HomeTab extends ConsumerWidget {
   const HomeTab({super.key});
@@ -23,7 +57,10 @@ class HomeTab extends ConsumerWidget {
     final yourMbti = ref.watch(yourMbtiProvider);
     final partnerMbti = ref.watch(partnerMbtiProvider);
     final lineHistory = ref.watch(lineHistoryProvider);
+    final diagnosisResult = ref.watch(diagnosisResultProvider);
     final canSubmit = yourMbti != null && partnerMbti != null;
+    final hasDiagnosisResult =
+        diagnosisResult != null && yourMbti != null && partnerMbti != null;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
@@ -31,104 +68,163 @@ class HomeTab extends ConsumerWidget {
         backgroundColor: AppColors.backgroundLight,
         elevation: 0,
         centerTitle: false,
-        title: Text(
-          Strings.homeTitle,
-          style: TextStyle(
-            fontSize: TextSizes.large,
-            fontWeight: FontWeight.bold,
-            color: Colors.grey.shade800,
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          // コンテンツ
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.only(
-                left: Dimens.x24,
-                right: Dimens.x24,
-                top: Dimens.x24,
-                bottom: Dimens.x80,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // あなたの恋愛MBTI
-                  _MbtiSelector(
-                    label: Strings.homeYourMbti,
-                    hint: Strings.homeYourMbtiHint,
-                    selectedType: yourMbti,
-                    onTap: () async {
-                      final result = await Navigator.push<LoveType>(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (_) => LoveTypeSelectionScreen(
-                                title: Strings.homeYourMbti,
-                                initialSelection: yourMbti,
-                              ),
-                        ),
-                      );
-                      if (result != null) {
-                        ref.read(yourMbtiProvider.notifier).state = result;
-                      }
-                    },
-                  ),
-                  SizedBox(height: Dimens.x24),
-
-                  // 相手の恋愛MBTI
-                  _MbtiSelector(
-                    label: Strings.homePartnerMbti,
-                    hint: Strings.homePartnerMbtiHint,
-                    selectedType: partnerMbti,
-                    onTap: () async {
-                      final result = await Navigator.push<LoveType>(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (_) => LoveTypeSelectionScreen(
-                                title: Strings.homePartnerMbti,
-                                initialSelection: partnerMbti,
-                              ),
-                        ),
-                      );
-                      if (result != null) {
-                        ref.read(partnerMbtiProvider.notifier).state = result;
-                      }
-                    },
-                  ),
-                  SizedBox(height: Dimens.x24),
-
-                  // LINE履歴セクション
-                  _LineHistorySection(
-                    hasHistory: lineHistory != null,
-                    onHistoryChanged: (text) {
-                      ref.read(lineHistoryProvider.notifier).state = text;
-                    },
-                  ),
-                ],
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              Strings.homeTitle,
+              style: TextStyle(
+                fontSize: TextSizes.large,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey.shade800,
               ),
             ),
-          ),
-          // 脈あり度を見るボタン
-          _SubmitButton(
-            isEnabled: canSubmit,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DiagnosisResultScreen(
-                    yourMbti: yourMbti!,
-                    partnerMbti: partnerMbti!,
-                    lineHistory: lineHistory,
+            if (hasDiagnosisResult)
+              Text(
+                '${yourMbti.emoji} ${yourMbti.name} × ${partnerMbti.emoji} ${partnerMbti.name}',
+                style: TextStyle(
+                  fontSize: TextSizes.small,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+          ],
+        ),
+        actions: hasDiagnosisResult
+            ? [
+                Padding(
+                  padding: EdgeInsets.only(right: Dimens.x16),
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      // 診断結果をクリアして再診断
+                      ref.read(diagnosisResultProvider.notifier).state = null;
+                    },
+                    icon: Icon(
+                      Icons.refresh,
+                      size: Dimens.x16,
+                      color: AppColors.primaryPink,
+                    ),
+                    label: Text(
+                      '再診断',
+                      style: TextStyle(
+                        fontSize: TextSizes.small,
+                        color: AppColors.primaryPink,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.primaryPink),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Dimens.x20),
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: Dimens.x12,
+                        vertical: Dimens.x4,
+                      ),
+                    ),
                   ),
                 ),
-              );
-            },
-          ),
-        ],
+              ]
+            : null,
       ),
+      body: hasDiagnosisResult
+          ? DiagnosisResultContent(
+              yourMbti: yourMbti,
+              partnerMbti: partnerMbti,
+              result: diagnosisResult,
+            )
+          : Column(
+              children: [
+                // コンテンツ
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.only(
+                      left: Dimens.x24,
+                      right: Dimens.x24,
+                      top: Dimens.x24,
+                      bottom: Dimens.x80,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // あなたの恋愛MBTI
+                        _MbtiSelector(
+                          label: Strings.homeYourMbti,
+                          hint: Strings.homeYourMbtiHint,
+                          selectedType: yourMbti,
+                          onTap: () async {
+                            final result = await Navigator.push<LoveType>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => LoveTypeSelectionScreen(
+                                  title: Strings.homeYourMbti,
+                                  initialSelection: yourMbti,
+                                ),
+                              ),
+                            );
+                            if (result != null) {
+                              ref.read(yourMbtiProvider.notifier).state =
+                                  result;
+                            }
+                          },
+                        ),
+                        SizedBox(height: Dimens.x24),
+
+                        // 相手の恋愛MBTI
+                        _MbtiSelector(
+                          label: Strings.homePartnerMbti,
+                          hint: Strings.homePartnerMbtiHint,
+                          selectedType: partnerMbti,
+                          onTap: () async {
+                            final result = await Navigator.push<LoveType>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => LoveTypeSelectionScreen(
+                                  title: Strings.homePartnerMbti,
+                                  initialSelection: partnerMbti,
+                                ),
+                              ),
+                            );
+                            if (result != null) {
+                              ref.read(partnerMbtiProvider.notifier).state =
+                                  result;
+                            }
+                          },
+                        ),
+                        SizedBox(height: Dimens.x24),
+
+                        // LINE履歴セクション
+                        _LineHistorySection(
+                          hasHistory: lineHistory != null,
+                          onHistoryChanged: (text) {
+                            ref.read(lineHistoryProvider.notifier).state = text;
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // 脈あり度を見るボタン
+                _SubmitButton(
+                  isEnabled: canSubmit,
+                  onTap: () async {
+                    final result = await Navigator.push<DiagnosisResult>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => DiagnosisResultScreen(
+                          yourMbti: yourMbti!,
+                          partnerMbti: partnerMbti!,
+                          lineHistory: lineHistory,
+                        ),
+                      ),
+                    );
+                    if (result != null) {
+                      ref.read(diagnosisResultProvider.notifier).state = result;
+                      // 診断結果を保存
+                      await saveDiagnosis(ref);
+                    }
+                  },
+                ),
+              ],
+            ),
     );
   }
 }

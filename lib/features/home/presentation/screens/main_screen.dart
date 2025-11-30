@@ -10,11 +10,23 @@ import 'home_tab.dart';
 // 現在のタブインデックス
 final currentTabProvider = StateProvider<int>((ref) => 0);
 
-class MainScreen extends ConsumerWidget {
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends ConsumerState<MainScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // 保存された診断結果を読み込む
+    loadSavedDiagnosis(ref);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final currentIndex = ref.watch(currentTabProvider);
 
     return Scaffold(

@@ -86,12 +86,12 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
-    // ステップ3: ローディング画面
+    // ステップ2: ローディング画面
     if (_currentStep == 2) {
       return _LoadingStep();
     }
 
-    // ステップ4: 結果画面
+    // ステップ3: 結果画面
     if (_currentStep == 3) {
       return _ResultStep(
         yourMbti: _yourMbti!,
@@ -100,7 +100,7 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
       );
     }
 
-    // ステップ1, 2: MBTI選択
+    // ステップ0, 1: MBTI選択
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color(0xFFFCE4EC),
@@ -357,7 +357,7 @@ class _LoadingStep extends StatelessWidget {
 }
 
 // 結果画面
-class _ResultStep extends StatefulWidget {
+class _ResultStep extends ConsumerStatefulWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
   final VoidCallback onComplete;
@@ -369,10 +369,10 @@ class _ResultStep extends StatefulWidget {
   });
 
   @override
-  State<_ResultStep> createState() => _ResultStepState();
+  ConsumerState<_ResultStep> createState() => _ResultStepState();
 }
 
-class _ResultStepState extends State<_ResultStep> {
+class _ResultStepState extends ConsumerState<_ResultStep> {
   final _repository = DiagnosisRepository();
   bool _isLoading = true;
   DiagnosisResult? _result;
@@ -404,6 +404,17 @@ class _ResultStepState extends State<_ResultStep> {
         });
       }
     }
+  }
+
+  Future<void> _onComplete() async {
+    // Provider に結果を保存
+    ref.read(yourMbtiProvider.notifier).state = widget.yourMbti;
+    ref.read(partnerMbtiProvider.notifier).state = widget.partnerMbti;
+    ref.read(diagnosisResultProvider.notifier).state = _result;
+    // 永続化
+    await saveDiagnosis(ref);
+    // 完了コールバック
+    widget.onComplete();
   }
 
   @override
@@ -509,7 +520,7 @@ class _ResultStepState extends State<_ResultStep> {
                 width: double.infinity,
                 height: Dimens.x56,
                 child: ElevatedButton(
-                  onPressed: widget.onComplete,
+                  onPressed: _onComplete,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryPink,
                     foregroundColor: Colors.white,
