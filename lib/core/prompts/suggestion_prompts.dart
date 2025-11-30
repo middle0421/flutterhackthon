@@ -16,13 +16,14 @@ class SuggestionPrompts {
     String? recentContext,
   }) {
     final typeContext = _buildTypeContext(yourTypeCode, partnerTypeCode);
-    final contextSection = recentContext != null && recentContext.isNotEmpty
-        ? '''
+    final contextSection =
+        recentContext != null && recentContext.isNotEmpty
+            ? '''
 【最近の出来事・状況】
 $recentContext
 上記の状況を考慮して、適切な返信を提案してください。
 '''
-        : '';
+            : '';
 
     return '''
 $systemRole
@@ -116,10 +117,21 @@ ${yourProfile.toSuggestionPrompt(partnerProfile: partnerProfile)}
 
   /// プロンプトのガイドライン
   static const String _guidelines = '''
+- 【最重要】センシティブな話題への配慮
+  - 恋愛の失敗（別れ、振られた、片思い終了など）
+  - 孤独感（彼氏/彼女いない、友達少ないなど）
+  - 仕事・学業の失敗（クビ、不合格、失敗など）
+  - 健康・体調の問題
+  - 家族・人間関係のトラブル
+  → これらの話題には「なんで？」「どうして？」など原因を追求する質問は絶対にNG
+  → 代わりに「共感」「寄り添い」「受け止め」を優先すること
+  → 例: 「そうなんだ、話してくれてありがとう」「大変だったね」など
 - 【重要】相手のメッセージの口調（丁寧語/タメ口）を分析し、同じトーンで返信を提案すること
 - 【重要】全てのパターンで親しみやすさを意識すること
 - パターン1「自然体」: 力まず自然な返信
 - パターン2「質問返し」: 相手に興味を示し、会話を広げる返信
+  ※ただしセンシティブな話題では「深掘り」ではなく「気持ちに寄り添う質問」に変更
+  例: 「話聞くよ？」「大丈夫？無理しないでね」など
 - パターン3「様子見」: 控えめに相手の反応を見る返信
 - tipsは2つずつ（なぜこの返信が良いかを説明）
 - expectedReactionsは温度感別に3つ（good/neutral/bad）
