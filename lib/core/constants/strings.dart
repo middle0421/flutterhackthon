@@ -24,9 +24,9 @@ class Strings {
   static const String onboarding1Title = '恋の悩み、AIがサポート';
   static const String onboarding1Subtitle = 'あなたの恋愛を成功に導くパーソナルコンサルタント';
   static const String onboarding2Title = '脈あり診断';
-  static const String onboarding2Subtitle = 'LINE履歴から好意を分析。相手の気持ちを可視化します。';
+  static const String onboarding2Subtitle = 'ラブタイプと最近の出来事から脈あり度を判定します。';
   static const String onboarding3Title = 'AI添削・AI提案';
-  static const String onboarding3Subtitle = '良い返事例や改善点を教えてくれる。恋愛成功率アップ。';
+  static const String onboarding3Subtitle = 'ラブタイプと記入した内容に基づいてAIがサポートします。';
 
   // ========== LoveType選択 ==========
   static const String loveTypeTitle = '相手のLoveTypeを設定';
