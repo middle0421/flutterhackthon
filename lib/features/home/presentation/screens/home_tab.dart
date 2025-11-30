@@ -21,6 +21,8 @@ final lineHistoryProvider = StateProvider<String?>((ref) => null);
 final recentContextProvider = StateProvider<String?>((ref) => null);
 // 診断結果
 final diagnosisResultProvider = StateProvider<DiagnosisResult?>((ref) => null);
+// 再診断モード（診断結果があるけど入力画面を表示）
+final isRediagnosisModeProvider = StateProvider<bool>((ref) => false);
 // 診断結果ストレージ
 final diagnosisStorageProvider = Provider((ref) => DiagnosisStorage());
 
@@ -63,9 +65,12 @@ class HomeTab extends ConsumerWidget {
     final lineHistory = ref.watch(lineHistoryProvider);
     final recentContext = ref.watch(recentContextProvider);
     final diagnosisResult = ref.watch(diagnosisResultProvider);
+    final isRediagnosisMode = ref.watch(isRediagnosisModeProvider);
     final canSubmit = yourMbti != null && partnerMbti != null;
     final hasDiagnosisResult =
         diagnosisResult != null && yourMbti != null && partnerMbti != null;
+    // 診断結果を表示するかどうか（再診断モードでなければ表示）
+    final showDiagnosisResult = hasDiagnosisResult && !isRediagnosisMode;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
@@ -73,6 +78,16 @@ class HomeTab extends ConsumerWidget {
         backgroundColor: AppColors.backgroundLight,
         elevation: 0,
         centerTitle: false,
+        // 再診断モードの場合は戻るボタンを表示
+        leading: isRediagnosisMode
+            ? IconButton(
+                icon: Icon(Icons.arrow_back, color: Colors.grey.shade800),
+                onPressed: () {
+                  // 再診断モードを解除して診断結果に戻る
+                  ref.read(isRediagnosisModeProvider.notifier).state = false;
+                },
+              )
+            : null,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -84,7 +99,7 @@ class HomeTab extends ConsumerWidget {
                 color: Colors.grey.shade800,
               ),
             ),
-            if (hasDiagnosisResult)
+            if (showDiagnosisResult)
               Text(
                 '${yourMbti.emoji} ${yourMbti.name} × ${partnerMbti.emoji} ${partnerMbti.name}',
                 style: TextStyle(
@@ -95,14 +110,14 @@ class HomeTab extends ConsumerWidget {
           ],
         ),
         actions:
-            hasDiagnosisResult
+            showDiagnosisResult
                 ? [
                   Padding(
                     padding: EdgeInsets.only(right: Dimens.x16),
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        // 診断結果をクリアして再診断
-                        ref.read(diagnosisResultProvider.notifier).state = null;
+                        // 再診断モードをONにする（診断結果は保持）
+                        ref.read(isRediagnosisModeProvider.notifier).state = true;
                       },
                       icon: Icon(
                         Icons.refresh,
@@ -132,7 +147,7 @@ class HomeTab extends ConsumerWidget {
                 : null,
       ),
       body:
-          hasDiagnosisResult
+          showDiagnosisResult
               ? DiagnosisResultContent(
                 yourMbti: yourMbti,
                 partnerMbti: partnerMbti,
@@ -240,6 +255,8 @@ class HomeTab extends ConsumerWidget {
                       if (result != null) {
                         ref.read(diagnosisResultProvider.notifier).state =
                             result;
+                        // 再診断モードを解除
+                        ref.read(isRediagnosisModeProvider.notifier).state = false;
                         // 診断結果を保存
                         await saveDiagnosis(ref);
                       }
