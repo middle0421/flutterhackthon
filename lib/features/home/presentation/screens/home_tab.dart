@@ -412,7 +412,6 @@ class _LineHistorySection extends StatefulWidget {
 }
 
 class _LineHistorySectionState extends State<_LineHistorySection> {
-  bool _isExpanded = false;
   final _controller = TextEditingController();
 
   @override
@@ -542,72 +541,6 @@ class _SubmitButton extends StatelessWidget {
             ),
             elevation: 0,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _UploadButton extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _UploadButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(Dimens.x16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimens.x16),
-          border: Border.all(
-            color: AppColors.primaryPink.withValues(alpha: 0.3),
-            width: 2,
-            strokeAlign: BorderSide.strokeAlignInside,
-          ),
-          color: AppColors.primaryPink.withValues(alpha: 0.05),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: Dimens.x48,
-              height: Dimens.x48,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(Dimens.x12),
-              ),
-              child: Icon(
-                Icons.upload_outlined,
-                color: Colors.grey.shade400,
-                size: Dimens.x24,
-              ),
-            ),
-            SizedBox(width: Dimens.x16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    Strings.lineHistoryUpload,
-                    style: TextStyle(
-                      fontSize: TextSizes.medium,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.grey.shade800,
-                    ),
-                  ),
-                  SizedBox(height: Dimens.x2),
-                  Text(
-                    Strings.lineHistoryUploadFormat,
-                    style: TextStyle(
-                      fontSize: TextSizes.small,
-                      color: AppColors.primaryPink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
