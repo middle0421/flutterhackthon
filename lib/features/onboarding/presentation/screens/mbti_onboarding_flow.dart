@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -103,7 +105,8 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
       return _ContextInputStep(
         recentContext: _recentContext,
         lineHistory: _lineHistory,
-        onRecentContextChanged: (value) => setState(() => _recentContext = value),
+        onRecentContextChanged:
+            (value) => setState(() => _recentContext = value),
         onLineHistoryChanged: (value) => setState(() => _lineHistory = value),
         onNext: _onNext,
         onBack: _onBack,
@@ -329,55 +332,83 @@ class _ContextInputStep extends StatelessWidget {
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.all(Dimens.x16),
                             ),
-                            onChanged: (value) => onRecentContextChanged(
-                              value.isEmpty ? null : value,
-                            ),
+                            onChanged:
+                                (value) => onRecentContextChanged(
+                                  value.isEmpty ? null : value,
+                                ),
                           ),
                         ),
                         SizedBox(height: Dimens.x24),
-                        // LINE履歴
-                        Text(
-                          Strings.homeLineHistoryTitle,
-                          style: TextStyle(
-                            fontSize: TextSizes.medium,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade800,
-                          ),
+                        // LINE履歴（実装中）
+                        Row(
+                          children: [
+                            Text(
+                              'LINE履歴で精度アップ（任意）',
+                              style: TextStyle(
+                                fontSize: TextSizes.medium,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade800,
+                              ),
+                            ),
+                            SizedBox(width: Dimens.x8),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: Dimens.x12,
+                                vertical: Dimens.x6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryPurple,
+                                borderRadius: BorderRadius.circular(Dimens.x8),
+                              ),
+                              child: Text(
+                                '実装中',
+                                style: TextStyle(
+                                  fontSize: TextSizes.small,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.backgroundLight,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         SizedBox(height: Dimens.x8),
                         Text(
-                          Strings.homeLineHistoryDescription,
+                          '履歴を入れると、より詳しい脈あり度が分かります',
                           style: TextStyle(
                             fontSize: TextSizes.small,
                             color: Colors.grey.shade600,
                           ),
                         ),
                         SizedBox(height: Dimens.x12),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(Dimens.x12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.05),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(Dimens.x12),
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                            child: Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(Dimens.x16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(Dimens.x12),
+                                border: Border.all(
+                                  color: AppColors.primaryPurple.withValues(
+                                    alpha: 0.3,
+                                  ),
+                                ),
                               ),
-                            ],
-                          ),
-                          child: TextField(
-                            maxLines: 6,
-                            decoration: InputDecoration(
-                              hintText: Strings.lineHistoryPasteHint,
-                              hintStyle: TextStyle(
-                                color: Colors.grey.shade400,
-                                fontSize: TextSizes.small,
+                              child: Column(
+                                children: [
+                                  SizedBox(height: Dimens.x24),
+                                  Text(
+                                    '+ LINE履歴を追加する',
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: TextSizes.medium,
+                                    ),
+                                  ),
+                                  SizedBox(height: Dimens.x24),
+                                ],
                               ),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.all(Dimens.x16),
-                            ),
-                            onChanged: (value) => onLineHistoryChanged(
-                              value.isEmpty ? null : value,
                             ),
                           ),
                         ),
