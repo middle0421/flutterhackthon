@@ -13,12 +13,21 @@ class SuggestionPrompts {
     String receivedMessage, {
     String? yourTypeCode,
     String? partnerTypeCode,
+    String? recentContext,
   }) {
     final typeContext = _buildTypeContext(yourTypeCode, partnerTypeCode);
+    final contextSection = recentContext != null && recentContext.isNotEmpty
+        ? '''
+【最近の出来事・状況】
+$recentContext
+上記の状況を考慮して、適切な返信を提案してください。
+'''
+        : '';
 
     return '''
 $systemRole
 $typeContext
+$contextSection
 相手から届いた以下のメッセージに対する返信案を3パターン提案してください。
 
 【相手からのメッセージ】

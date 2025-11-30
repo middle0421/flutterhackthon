@@ -8,11 +8,15 @@ class SavedDiagnosisData {
   final LoveType yourMbti;
   final LoveType partnerMbti;
   final DiagnosisResult result;
+  final String? recentContext;
+  final String? lineHistory;
 
   const SavedDiagnosisData({
     required this.yourMbti,
     required this.partnerMbti,
     required this.result,
+    this.recentContext,
+    this.lineHistory,
   });
 
   factory SavedDiagnosisData.fromJson(Map<String, dynamic> json) {
@@ -22,6 +26,8 @@ class SavedDiagnosisData {
       result: DiagnosisResult.fromJson(
         json['result'] as Map<String, dynamic>,
       ),
+      recentContext: json['recentContext'] as String?,
+      lineHistory: json['lineHistory'] as String?,
     );
   }
 
@@ -30,6 +36,8 @@ class SavedDiagnosisData {
       'yourMbtiCode': yourMbti.code,
       'partnerMbtiCode': partnerMbti.code,
       'result': result.toJson(),
+      'recentContext': recentContext,
+      'lineHistory': lineHistory,
     };
   }
 }

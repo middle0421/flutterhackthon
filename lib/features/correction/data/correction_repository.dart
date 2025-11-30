@@ -26,6 +26,7 @@ class CorrectionRepository {
     String originalMessage, {
     String? yourTypeCode,
     String? partnerTypeCode,
+    String? recentContext,
   }) async {
     await _ensureInitialized();
 
@@ -33,6 +34,7 @@ class CorrectionRepository {
       originalMessage,
       yourTypeCode: yourTypeCode,
       partnerTypeCode: partnerTypeCode,
+      recentContext: recentContext,
     );
 
     try {

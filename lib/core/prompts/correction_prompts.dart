@@ -13,12 +13,21 @@ class CorrectionPrompts {
     String originalMessage, {
     String? yourTypeCode,
     String? partnerTypeCode,
+    String? recentContext,
   }) {
     final typeContext = _buildTypeContext(yourTypeCode, partnerTypeCode);
+    final contextSection = recentContext != null && recentContext.isNotEmpty
+        ? '''
+【最近の出来事・状況】
+$recentContext
+上記の状況を考慮して、適切なメッセージを提案してください。
+'''
+        : '';
 
     return '''
 $systemRole
 $typeContext
+$contextSection
 以下のメッセージを3パターンで改善してください。
 
 【元のメッセージ】

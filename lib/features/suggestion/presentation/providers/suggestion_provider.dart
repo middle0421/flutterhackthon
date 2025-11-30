@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../home/presentation/screens/home_tab.dart';
 import '../../data/suggestion_repository.dart';
 import '../../domain/models/suggestion_result.dart';
 
@@ -40,8 +41,9 @@ class SuggestionState {
 
 class SuggestionNotifier extends StateNotifier<SuggestionState> {
   final SuggestionRepository _repository;
+  final Ref _ref;
 
-  SuggestionNotifier(this._repository) : super(const SuggestionState());
+  SuggestionNotifier(this._repository, this._ref) : super(const SuggestionState());
 
   Future<void> submitForSuggestion(String message) async {
     state = state.copyWith(
@@ -50,7 +52,17 @@ class SuggestionNotifier extends StateNotifier<SuggestionState> {
     );
 
     try {
-      final suggestions = await _repository.getSuggestions(message);
+      // タイプ情報と最近の出来事を取得
+      final yourMbti = _ref.read(yourMbtiProvider);
+      final partnerMbti = _ref.read(partnerMbtiProvider);
+      final recentContext = _ref.read(recentContextProvider);
+
+      final suggestions = await _repository.getSuggestions(
+        message,
+        yourTypeCode: yourMbti?.code,
+        partnerTypeCode: partnerMbti?.code,
+        recentContext: recentContext,
+      );
       state = state.copyWith(
         status: SuggestionStatus.success,
         suggestions: suggestions,
@@ -77,5 +89,5 @@ class SuggestionNotifier extends StateNotifier<SuggestionState> {
 final suggestionProvider =
     StateNotifierProvider<SuggestionNotifier, SuggestionState>((ref) {
   final repository = ref.watch(suggestionRepositoryProvider);
-  return SuggestionNotifier(repository);
+  return SuggestionNotifier(repository, ref);
 });

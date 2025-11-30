@@ -35,6 +35,8 @@ Future<void> loadSavedDiagnosis(WidgetRef ref) async {
     ref.read(yourMbtiProvider.notifier).state = savedData.yourMbti;
     ref.read(partnerMbtiProvider.notifier).state = savedData.partnerMbti;
     ref.read(diagnosisResultProvider.notifier).state = savedData.result;
+    ref.read(recentContextProvider.notifier).state = savedData.recentContext;
+    ref.read(lineHistoryProvider.notifier).state = savedData.lineHistory;
   }
 }
 
@@ -43,6 +45,8 @@ Future<void> saveDiagnosis(WidgetRef ref) async {
   final yourMbti = ref.read(yourMbtiProvider);
   final partnerMbti = ref.read(partnerMbtiProvider);
   final result = ref.read(diagnosisResultProvider);
+  final recentContext = ref.read(recentContextProvider);
+  final lineHistory = ref.read(lineHistoryProvider);
 
   if (yourMbti != null && partnerMbti != null && result != null) {
     final storage = ref.read(diagnosisStorageProvider);
@@ -51,6 +55,8 @@ Future<void> saveDiagnosis(WidgetRef ref) async {
         yourMbti: yourMbti,
         partnerMbti: partnerMbti,
         result: result,
+        recentContext: recentContext,
+        lineHistory: lineHistory,
       ),
     );
   }

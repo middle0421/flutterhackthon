@@ -630,6 +630,8 @@ class _ResultStepState extends ConsumerState<_ResultStep> {
     ref.read(yourMbtiProvider.notifier).state = widget.yourMbti;
     ref.read(partnerMbtiProvider.notifier).state = widget.partnerMbti;
     ref.read(diagnosisResultProvider.notifier).state = _result;
+    ref.read(recentContextProvider.notifier).state = widget.recentContext;
+    ref.read(lineHistoryProvider.notifier).state = widget.lineHistory;
     // 永続化
     await saveDiagnosis(ref);
     // 完了コールバック
