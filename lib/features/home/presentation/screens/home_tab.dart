@@ -542,7 +542,7 @@ class _SubmitButton extends StatelessWidget {
                 isEnabled ? AppColors.primaryPink : Colors.grey.shade300,
             foregroundColor: isEnabled ? Colors.white : Colors.grey.shade500,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Dimens.x32),
+              borderRadius: BorderRadius.circular(Dimens.x8),
             ),
             elevation: 0,
           ),

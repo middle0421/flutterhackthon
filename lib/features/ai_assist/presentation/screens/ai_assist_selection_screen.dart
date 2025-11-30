@@ -350,10 +350,13 @@ class _SubmitButton extends StatelessWidget {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.all(Dimens.x24),
+        padding: EdgeInsets.symmetric(
+          horizontal: Dimens.x24,
+          vertical: Dimens.x12,
+        ),
         child: SizedBox(
           width: double.infinity,
-          height: Dimens.x50,
+          height: Dimens.x56,
           child: ElevatedButton.icon(
             onPressed: isEnabled ? onTap : null,
             icon: Icon(Icons.auto_awesome, size: Dimens.x20),
@@ -368,7 +371,7 @@ class _SubmitButton extends StatelessWidget {
               backgroundColor: isEnabled ? color : Colors.grey.shade300,
               foregroundColor: isEnabled ? Colors.white : Colors.grey.shade500,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(Dimens.x32),
+                borderRadius: BorderRadius.circular(Dimens.x8),
               ),
               elevation: 0,
             ),
