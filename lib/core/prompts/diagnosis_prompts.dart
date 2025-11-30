@@ -7,6 +7,7 @@ class CompatibilityScore {
   final int caScore;
   final int rpScore;
   final int oeScore;
+  final int bestMatchBonus;
   final String lfAnalysis;
   final String caAnalysis;
   final String rpAnalysis;
@@ -18,23 +19,25 @@ class CompatibilityScore {
     required this.caScore,
     required this.rpScore,
     required this.oeScore,
+    required this.bestMatchBonus,
     required this.lfAnalysis,
     required this.caAnalysis,
     required this.rpAnalysis,
     required this.oeAnalysis,
   });
 
-  int get totalScore => baseScore + lfScore + caScore + rpScore + oeScore;
+  int get totalScore =>
+      baseScore + lfScore + caScore + rpScore + oeScore + bestMatchBonus;
 
   String get scoreBreakdown => '''
-【相性スコア計算結果】
+【相性スコア計算結果（タイプのみ）】
 基礎点: $baseScore点
 L-F軸（ペース）: ${lfScore >= 0 ? '+' : ''}$lfScore点 → $lfAnalysis
 C-A軸（甘え方）: ${caScore >= 0 ? '+' : ''}$caScore点 → $caAnalysis
 R-P軸（恋愛観）: ${rpScore >= 0 ? '+' : ''}$rpScore点 → $rpAnalysis
 O-E軸（スタンス）: ${oeScore >= 0 ? '+' : ''}$oeScore点 → $oeAnalysis
-━━━━━━━━━━━━━━━━━━
-合計: $totalScore点
+${bestMatchBonus > 0 ? 'ベストマッチボーナス: +$bestMatchBonus点\n' : ''}━━━━━━━━━━━━━━━━━━
+タイプ相性スコア: $totalScore点（最大80点）
 ''';
 }
 
@@ -43,17 +46,21 @@ class DiagnosisPrompts {
   DiagnosisPrompts._();
 
   /// 相性スコアを計算
+  /// タイプだけの場合: 40〜80点
+  /// LINE履歴・最近の出来事がある場合: 最大90点まで（または下がる）
   static CompatibilityScore calculateCompatibilityScore(
     String yourCode,
-    String partnerCode,
-  ) {
+    String partnerCode, {
+    bool isBestMatch = false,
+  }) {
     if (yourCode.length != 4 || partnerCode.length != 4) {
       return const CompatibilityScore(
-        baseScore: 50,
+        baseScore: 40,
         lfScore: 0,
         caScore: 0,
         rpScore: 0,
         oeScore: 0,
+        bestMatchBonus: 0,
         lfAnalysis: '判定不可',
         caAnalysis: '判定不可',
         rpAnalysis: '判定不可',
@@ -62,69 +69,72 @@ class DiagnosisPrompts {
     }
 
     // ベースライン
-    const int baseline = 50;
+    const int baseline = 40;
 
-    // L-F軸（ペース）: 補完(L×F)=+20, 同質=+10
+    // L-F軸（ペース）: 補完(L×F)=+10, 同質=+5
     final yourL = yourCode[0];
     final partnerL = partnerCode[0];
     int lfScore;
     String lfAnalysis;
     if (yourL != partnerL) {
-      lfScore = 20;
+      lfScore = 10;
       lfAnalysis = 'リード役とフォロー役の補完関係◎';
     } else if (yourL == 'L') {
-      lfScore = 10;
+      lfScore = 5;
       lfAnalysis = '両方リード型 → 主導権の譲り合いが必要';
     } else {
-      lfScore = 10;
+      lfScore = 5;
       lfAnalysis = '両方フォロー型 → どちらかがリードする場面も必要';
     }
 
-    // C-A軸（甘え方）: 補完(C×A)=+25, 同質(C×C)=-5, (A×A)=+5
+    // C-A軸（甘え方）: 補完(C×A)=+12, 同質(A×A)=+3, 同質(C×C)=-5
     final yourC = yourCode[1];
     final partnerC = partnerCode[1];
     int caScore;
     String caAnalysis;
     if (yourC != partnerC) {
-      caScore = 25;
+      caScore = 12;
       caAnalysis = '甘える側と受け入れる側の理想的な補完関係◎◎';
     } else if (yourC == 'C') {
       caScore = -5;
       caAnalysis = '両方甘えたいタイプ → 甘え合いの譲り合いが課題';
     } else {
-      caScore = 5;
+      caScore = 3;
       caAnalysis = '両方受け入れ型 → 甘え上手になることが鍵';
     }
 
-    // R-P軸（恋愛観）: 同質=+15, 異質=+10
+    // R-P軸（恋愛観）: 同質=+8, 異質=+5
     final yourR = yourCode[2];
     final partnerR = partnerCode[2];
     int rpScore;
     String rpAnalysis;
     if (yourR == partnerR) {
-      rpScore = 15;
+      rpScore = 8;
       rpAnalysis = yourR == 'R'
           ? '同じ現実派 → 価値観が合い安定した関係◎'
           : '同じ情熱派 → ドラマチックな恋愛を共有◎';
     } else {
-      rpScore = 10;
+      rpScore = 5;
       rpAnalysis = '現実派と情熱派 → お互いの視点から学び合える';
     }
 
-    // O-E軸（スタンス）: 同質=+15, 異質=+10
+    // O-E軸（スタンス）: 同質=+5, 異質=+2
     final yourO = yourCode[3];
     final partnerO = partnerCode[3];
     int oeScore;
     String oeAnalysis;
     if (yourO == partnerO) {
-      oeScore = 15;
+      oeScore = 5;
       oeAnalysis = yourO == 'O'
           ? '同じ自由派 → 束縛なく自然体でいられる◎'
           : '同じ真面目派 → 一途で誠実な関係を築ける◎';
     } else {
-      oeScore = 10;
+      oeScore = 2;
       oeAnalysis = '自由派と真面目派 → バランスが取れた関係';
     }
+
+    // ベストマッチボーナス
+    final bestMatchBonus = isBestMatch ? 5 : 0;
 
     return CompatibilityScore(
       baseScore: baseline,
@@ -132,6 +142,7 @@ class DiagnosisPrompts {
       caScore: caScore,
       rpScore: rpScore,
       oeScore: oeScore,
+      bestMatchBonus: bestMatchBonus,
       lfAnalysis: lfAnalysis,
       caAnalysis: caAnalysis,
       rpAnalysis: rpAnalysis,
@@ -206,8 +217,17 @@ class DiagnosisPrompts {
       );
     }
 
-    // 相性スコアを計算
-    final score = calculateCompatibilityScore(yourTypeCode, partnerTypeCode);
+    // ベストマッチ判定
+    final isBestMatch =
+        yourProfile.compatibility.bestMatch == partnerTypeCode ||
+            partnerProfile.compatibility.bestMatch == yourTypeCode;
+
+    // 相性スコアを計算（ベストマッチボーナス込み）
+    final score = calculateCompatibilityScore(
+      yourTypeCode,
+      partnerTypeCode,
+      isBestMatch: isBestMatch,
+    );
     final hasLineHistory = lineHistory != null && lineHistory.isNotEmpty;
     final hasRecentContext = recentContext != null && recentContext.isNotEmpty;
     final hasAnyContext = hasLineHistory || hasRecentContext;
@@ -242,14 +262,17 @@ $recentContext
 '''
         : '';
 
-    // スコア調整の説明
+    // スコア調整の説明（LINE履歴・最近の出来事がメイン）
     final scoreAdjustment = hasAnyContext
         ? '''
-【スコア調整について】
-基礎スコア（${score.totalScore}点）を以下の情報に基づいて調整してください：
-${hasLineHistory ? '- LINE履歴の内容: ±5点' : ''}
-${hasRecentContext ? '- 最近の出来事・状況: ±5点' : ''}
-合計で最大±${hasLineHistory && hasRecentContext ? '10' : '5'}点の範囲で調整可能です。
+【重要：スコア調整について】
+タイプ相性スコア（${score.totalScore}点）を基準に、以下の実際のやり取りに基づいて大きく調整してください：
+${hasLineHistory ? '- LINE履歴の内容: ±15点（最重要！実際の会話から相性を判断）' : ''}
+${hasRecentContext ? '- 最近の出来事・状況: ±10点（リアルな関係性を反映）' : ''}
+
+※LINE履歴や最近の出来事の内容が良ければ大幅にプラス、悪ければ大幅にマイナスしてください
+※最終スコアは必ず90点以下にしてください（完璧な相性は存在しません）
+※最終スコアは40点未満にはしないでください
 '''
         : '';
 
@@ -412,14 +435,19 @@ $_guidelines
 
   /// プロンプトのガイドライン
   static const String _guidelines = '''
-- compatibilityScoreは計算された基礎スコアを使用（LINE履歴がある場合のみ±10点の調整可）
-- compatibilityTitleは相性度に応じた日本語タイトル：
-  ・90点以上: 「運命の相手!」
-  ・80-89点: 「相性バツグン!」
-  ・70-79点: 「良い相性」
-  ・60-69点: 「まあまあの相性」
-  ・50-59点: 「努力次第」
-  ・50点未満: 「要注意」
+【スコア決定の優先順位】
+1. LINE履歴がある場合: 実際のやり取りを最重要視し、±15点で大きく調整
+2. 最近の出来事がある場合: リアルな関係性を反映し、±10点で調整
+3. タイプ相性のみの場合: 計算されたスコアをそのまま使用（40〜80点）
+
+【スコアの範囲】
+- 最大: 90点（完璧な相性は存在しない）
+- 最小: 40点
+- タイプのみ: 40〜80点
+- LINE履歴・最近の出来事あり: 40〜90点
+
+【その他】
+- compatibilityTitleは不要（内部ロジックで自動決定されます）
 - compatibilityPointsは3つ、4軸の分析結果に基づいた具体的なポイント
 - approachesは3つ、相手のタイプの「効果的なアプローチ」と「NGなアプローチ」を考慮した提案
 - summaryは2人の相性を一言でまとめる（50文字以内）
