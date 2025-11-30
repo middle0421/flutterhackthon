@@ -325,60 +325,6 @@ class _ScoreProgressBar extends StatelessWidget {
   }
 }
 
-class _TypeCard extends StatelessWidget {
-  final LoveType type;
-  final String label;
-
-  const _TypeCard({required this.type, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: Dimens.x2),
-      padding: EdgeInsets.symmetric(
-        horizontal: Dimens.x4,
-        vertical: Dimens.x16,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.primaryPink.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(Dimens.x12),
-      ),
-      child: Column(
-        children: [
-          Text(type.emoji, style: TextStyle(fontSize: 32)),
-          SizedBox(height: Dimens.x8),
-          Text(
-            type.name,
-            style: TextStyle(
-              fontSize: TextSizes.medium,
-              fontWeight: FontWeight.bold,
-              color: Colors.grey.shade800,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: Dimens.x4),
-          Text(
-            type.code,
-            style: TextStyle(
-              fontSize: TextSizes.small,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryPink,
-            ),
-          ),
-          SizedBox(height: Dimens.x8),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: TextSizes.small,
-              color: Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// 相性ポイントカード
 class DiagnosisCompatibilityCard extends StatelessWidget {
   final List<String> compatibilityPoints;

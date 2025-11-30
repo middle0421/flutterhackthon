@@ -324,26 +324,6 @@ class _LoveTypeCard extends StatelessWidget {
   }
 }
 
-// ローディング画面
-class _LoadingStep extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.all(Dimens.x24),
-              child: _StepIndicator(currentStep: 2, totalSteps: 3),
-            ),
-            const Expanded(child: DiagnosisLoading()),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 // 結果画面
 class _ResultStep extends ConsumerStatefulWidget {
   final LoveType yourMbti;
