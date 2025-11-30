@@ -71,7 +71,7 @@ ${yourProfile.toSuggestionPrompt(partnerProfile: partnerProfile)}
   "suggestions": [
     {
       "emoji": "😊",
-      "title": "自然＋親しみ",
+      "title": "自然体",
       "suggestedMessage": "提案する返信メッセージ（絵文字を含めてもOK）",
       "tips": [
         "この返信が効果的な理由1",
@@ -117,7 +117,8 @@ ${yourProfile.toSuggestionPrompt(partnerProfile: partnerProfile)}
   /// プロンプトのガイドライン
   static const String _guidelines = '''
 - 【重要】相手のメッセージの口調（丁寧語/タメ口）を分析し、同じトーンで返信を提案すること
-- パターン1「自然＋親しみ」: カジュアルで親しみやすい返信
+- 【重要】全てのパターンで親しみやすさを意識すること
+- パターン1「自然体」: 力まず自然な返信
 - パターン2「質問返し」: 相手に興味を示し、会話を広げる返信
 - パターン3「様子見」: 控えめに相手の反応を見る返信
 - tipsは2つずつ（なぜこの返信が良いかを説明）
