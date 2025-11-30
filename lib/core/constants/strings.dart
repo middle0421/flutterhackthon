@@ -66,7 +66,7 @@ class Strings {
   // 添削モード
   static const String aiAssistCorrectionLabel = '送りたいメッセージを入力してください';
   static const String aiAssistCorrectionDescription =
-      '自分のメッセージをより良い印象に改善します。相手に伝わりやすく、好印象な表現を提案します。';
+      '自分のメッセージをより良い印象に改善します。相手に伝わりやすく、好印象な表現を添削します。';
   static const String aiAssistCorrectionHint = 'あなたが送りたいメッセージを入力してください';
   static const String aiAssistCorrectionSubmit = 'AIで分析する';
   // 提案モード
