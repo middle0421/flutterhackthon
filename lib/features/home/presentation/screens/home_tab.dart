@@ -157,23 +157,26 @@ class HomeTab extends ConsumerWidget {
                 ]
                 : null,
       ),
-      body:
-          showDiagnosisResult
-              ? SingleChildScrollView(
-                child: Column(
-                  children: [
-                    DiagnosisResultContent(
-                      yourMbti: yourMbti,
-                      partnerMbti: partnerMbti,
-                      result: diagnosisResult,
-                    ),
-                    // この診断を活かそうセクション
-                    _UseDiagnosisSection(partnerMbti: partnerMbti),
-                    SizedBox(height: Dimens.x24),
-                  ],
-                ),
-              )
-              : Column(
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child:
+            showDiagnosisResult
+                ? SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      DiagnosisResultContent(
+                        yourMbti: yourMbti,
+                        partnerMbti: partnerMbti,
+                        result: diagnosisResult,
+                      ),
+                      // この診断を活かそうセクション
+                      _UseDiagnosisSection(partnerMbti: partnerMbti),
+                      SizedBox(height: Dimens.x24),
+                    ],
+                  ),
+                )
+                : Column(
                 children: [
                   // コンテンツ
                   Expanded(
@@ -285,6 +288,7 @@ class HomeTab extends ConsumerWidget {
                   ),
                 ],
               ),
+      ),
     );
   }
 }
@@ -329,7 +333,10 @@ class _MbtiSelector extends StatelessWidget {
         ),
         SizedBox(height: Dimens.x8),
         GestureDetector(
-          onTap: onTap,
+          onTap: () {
+            FocusScope.of(context).unfocus();
+            onTap();
+          },
           child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: Dimens.x16,
@@ -523,7 +530,13 @@ class _SubmitButton extends StatelessWidget {
         width: double.infinity,
         height: Dimens.x56,
         child: ElevatedButton.icon(
-          onPressed: isEnabled ? onTap : null,
+          onPressed:
+              isEnabled
+                  ? () {
+                    FocusScope.of(context).unfocus();
+                    onTap();
+                  }
+                  : null,
           icon: Icon(Icons.favorite_outline, size: Dimens.x20),
           label: Text(
             Strings.homeSubmitButton,

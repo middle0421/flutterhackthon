@@ -62,7 +62,11 @@ class _CorrectionScreenState extends ConsumerState<CorrectionScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: _buildAppBar(),
-      body: _buildBody(state),
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child: _buildBody(state),
+      ),
     );
   }
 

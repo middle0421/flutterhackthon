@@ -80,10 +80,13 @@ class _AiAssistSelectionScreenState
           ref.read(aiAssistModeProvider.notifier).state = newMode;
         },
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
               padding: EdgeInsets.all(Dimens.x24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,6 +139,7 @@ class _AiAssistSelectionScreenState
           ),
           _SubmitButton(mode: mode, isEnabled: _hasText, onTap: _onSubmit),
         ],
+        ),
       ),
     );
   }

@@ -260,23 +260,26 @@ class _ContextInputStep extends StatelessWidget {
           ),
         ),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFCE4EC), Color(0xFFF3E5F5)],
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFFFCE4EC), Color(0xFFF3E5F5)],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: Dimens.x24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: Dimens.x16),
-                // ステップインジケーター
-                _StepIndicator(currentStep: 2, totalSteps: 4),
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: Dimens.x24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: Dimens.x16),
+                  // ステップインジケーター
+                  _StepIndicator(currentStep: 2, totalSteps: 4),
                 SizedBox(height: Dimens.x16),
                 Text(
                   '入力すると、より精度の高い診断ができます',
@@ -460,6 +463,7 @@ class _ContextInputStep extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );
