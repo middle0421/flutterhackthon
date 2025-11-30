@@ -129,6 +129,7 @@ class _AiAssistSelectionScreenState
                             ? AppColors.primaryPurple
                             : AppColors.primaryPink,
                     hasText: _hasText,
+                    isCorrection: mode == AiAssistMode.correction,
                   ),
                   SizedBox(height: Dimens.x16),
                   // 注意メッセージ
@@ -292,17 +293,19 @@ class _MessageInput extends StatelessWidget {
   final String hintText;
   final Color borderColor;
   final bool hasText;
+  final bool isCorrection;
 
   const _MessageInput({
     required this.controller,
     required this.hintText,
     required this.borderColor,
     required this.hasText,
+    required this.isCorrection,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final messageBox = Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(Dimens.x16),
@@ -330,6 +333,36 @@ class _MessageInput extends StatelessWidget {
         ),
       ),
     );
+
+    final avatar = Container(
+      width: Dimens.x40,
+      height: Dimens.x40,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        shape: BoxShape.circle,
+      ),
+    );
+
+    // 添削: 右側（自分）、提案: 左側（相手）
+    if (isCorrection) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: messageBox),
+          SizedBox(width: Dimens.x12),
+          avatar,
+        ],
+      );
+    } else {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          avatar,
+          SizedBox(width: Dimens.x12),
+          Expanded(child: messageBox),
+        ],
+      );
+    }
   }
 }
 
