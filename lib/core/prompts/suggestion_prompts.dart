@@ -70,56 +70,61 @@ ${yourProfile.toSuggestionPrompt(partnerProfile: partnerProfile)}
 {
   "suggestions": [
     {
-      "emoji": "💕",
-      "title": "積極的な返信",
+      "emoji": "😊",
+      "title": "自然＋親しみ",
       "suggestedMessage": "提案する返信メッセージ（絵文字を含めてもOK）",
       "tips": [
         "この返信が効果的な理由1",
         "この返信が効果的な理由2"
       ],
-      "expectedReactions": [
-        "相手の予想されるリアクション1",
-        "相手の予想されるリアクション2",
-        "相手の予想されるリアクション3"
-      ]
+      "expectedReactions": {
+        "good": "🔥 好感触な反応（乗り気・ポジティブ）",
+        "neutral": "😊 普通の反応（無難・様子見）",
+        "bad": "😅 微妙な反応（引いてる・スルー気味）"
+      }
     },
     {
-      "emoji": "😊",
-      "title": "自然体な返信",
+      "emoji": "❓",
+      "title": "質問返し",
       "suggestedMessage": "提案する返信メッセージ",
       "tips": [
         "理由1",
         "理由2"
       ],
-      "expectedReactions": [
-        "リアクション1",
-        "リアクション2",
-        "リアクション3"
-      ]
+      "expectedReactions": {
+        "good": "🔥 好感触な反応",
+        "neutral": "😊 普通の反応",
+        "bad": "😅 微妙な反応"
+      }
     },
     {
-      "emoji": "🥰",
-      "title": "可愛らしい返信",
+      "emoji": "👀",
+      "title": "様子見",
       "suggestedMessage": "提案する返信メッセージ",
       "tips": [
         "理由1",
         "理由2"
       ],
-      "expectedReactions": [
-        "リアクション1",
-        "リアクション2",
-        "リアクション3"
-      ]
+      "expectedReactions": {
+        "good": "🔥 好感触な反応",
+        "neutral": "😊 普通の反応",
+        "bad": "😅 微妙な反応"
+      }
     }
   ]
 }''';
 
   /// プロンプトのガイドライン
   static const String _guidelines = '''
-- 各提案は異なるトーンで（積極的、自然体、可愛らしい）
+- 【重要】相手のメッセージの口調（丁寧語/タメ口）を分析し、同じトーンで返信を提案すること
+- パターン1「自然＋親しみ」: カジュアルで親しみやすい返信
+- パターン2「質問返し」: 相手に興味を示し、会話を広げる返信
+- パターン3「様子見」: 控えめに相手の反応を見る返信
 - tipsは2つずつ（なぜこの返信が良いかを説明）
-- expectedReactionsは3パターンずつ（相手がどう反応するか予想）
+- expectedReactionsは温度感別に3つ（good/neutral/bad）
+  - good: 乗り気・ポジティブな反応
+  - neutral: 無難・様子見な反応
+  - bad: ちょっと引いてる・スルー気味な反応
 - 絵文字を適度に使用して親しみやすく
-- 相手との距離感を縮める返信を心がける
 - JSONのみを出力し、他の説明文は不要''';
 }

@@ -371,8 +371,8 @@ class _SuggestionResultCardState extends State<_SuggestionResultCard> {
                 ),
               )),
 
-          // 相手の予想リアクション
-          if (widget.suggestion.expectedReactions.isNotEmpty) ...[
+          // 相手の予想リアクション（温度感別）
+          if (!widget.suggestion.expectedReactions.isEmpty) ...[
             SizedBox(height: Dimens.x8),
             Container(
               width: double.infinity,
@@ -392,46 +392,68 @@ class _SuggestionResultCardState extends State<_SuggestionResultCard> {
                     ),
                   ),
                   SizedBox(height: Dimens.x8),
-                  ...widget.suggestion.expectedReactions.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final reaction = entry.value;
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom: index < widget.suggestion.expectedReactions.length - 1
-                            ? Dimens.x8
-                            : 0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${index + 1}. ',
-                            style: TextStyle(
-                              fontSize: TextSizes.small,
-                              color: AppColors.primaryPurple,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              reaction,
-                              style: TextStyle(
-                                fontSize: TextSizes.small,
-                                color: Colors.grey.shade700,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                  _ReactionRow(
+                    emoji: '🔥',
+                    label: '好感触',
+                    reaction: widget.suggestion.expectedReactions.good,
+                  ),
+                  SizedBox(height: Dimens.x8),
+                  _ReactionRow(
+                    emoji: '😊',
+                    label: '普通',
+                    reaction: widget.suggestion.expectedReactions.neutral,
+                  ),
+                  SizedBox(height: Dimens.x8),
+                  _ReactionRow(
+                    emoji: '😅',
+                    label: '微妙',
+                    reaction: widget.suggestion.expectedReactions.bad,
+                  ),
                 ],
               ),
             ),
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ReactionRow extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final String reaction;
+
+  const _ReactionRow({
+    required this.emoji,
+    required this.label,
+    required this.reaction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$emoji $label: ',
+          style: TextStyle(
+            fontSize: TextSizes.small,
+            fontWeight: FontWeight.w600,
+            color: Colors.grey.shade600,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            reaction,
+            style: TextStyle(
+              fontSize: TextSizes.small,
+              color: Colors.grey.shade700,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
