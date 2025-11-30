@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -431,14 +433,37 @@ class _LineHistorySectionState extends State<_LineHistorySection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            Strings.homeLineHistoryTitle,
-            style: TextStyle(
-              fontSize: TextSizes.medium,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade800,
-            ),
+          Row(
+            children: [
+              Text(
+                Strings.homeLineHistoryTitle,
+                style: TextStyle(
+                  fontSize: TextSizes.medium,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Dimens.x12,
+                  vertical: Dimens.x6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryPurple,
+                  borderRadius: BorderRadius.circular(Dimens.x8),
+                ),
+                child: Text(
+                  '実装中',
+                  style: TextStyle(
+                    fontSize: TextSizes.small,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.backgroundLight,
+                  ),
+                ),
+              ),
+            ],
           ),
+
           SizedBox(height: Dimens.x4),
           Text(
             Strings.homeLineHistoryDescription,
@@ -449,98 +474,99 @@ class _LineHistorySectionState extends State<_LineHistorySection> {
           ),
           SizedBox(height: Dimens.x16),
 
-          if (!_isExpanded) ...[
-            // 閉じている状態
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => setState(() => _isExpanded = true),
-                style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: Dimens.x12),
-                  side: BorderSide(color: Colors.grey.shade300),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Dimens.x12),
+          // 実装中のためぼかし表示
+          ClipRRect(
+            borderRadius: BorderRadius.circular(Dimens.x12),
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: null,
+                  style: OutlinedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(vertical: Dimens.x12),
+                    side: BorderSide(color: Colors.grey.shade300),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Dimens.x12),
+                    ),
                   ),
-                ),
-                child: Text(
-                  widget.hasHistory
-                      ? Strings.homeLineHistoryAdded
-                      : Strings.homeAddLineHistory,
-                  style: TextStyle(
-                    fontSize: TextSizes.medium,
-                    color:
-                        widget.hasHistory
-                            ? AppColors.primaryPink
-                            : Colors.grey.shade600,
-                  ),
-                ),
-              ),
-            ),
-          ] else ...[
-            // 開いている状態
-            _UploadButton(
-              onTap: () {
-                // TODO: ファイル選択
-              },
-            ),
-            SizedBox(height: Dimens.x16),
-            Center(
-              child: Text(
-                Strings.lineHistoryOr,
-                style: TextStyle(
-                  fontSize: TextSizes.small,
-                  color: Colors.grey.shade400,
-                ),
-              ),
-            ),
-            SizedBox(height: Dimens.x16),
-            Container(
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(Dimens.x16),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: TextField(
-                controller: _controller,
-                maxLines: null,
-                expands: true,
-                decoration: InputDecoration(
-                  hintText: Strings.lineHistoryPasteHint,
-                  hintStyle: TextStyle(
-                    fontSize: TextSizes.medium,
-                    color: Colors.grey.shade400,
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.all(Dimens.x16),
-                ),
-                style: TextStyle(
-                  fontSize: TextSizes.medium,
-                  color: Colors.grey.shade800,
-                ),
-                onChanged: (text) {
-                  if (text.trim().isNotEmpty) {
-                    widget.onHistoryChanged(text);
-                  }
-                },
-              ),
-            ),
-            SizedBox(height: Dimens.x16),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  setState(() => _isExpanded = false);
-                },
-                child: Text(
-                  Strings.lineHistoryCancel,
-                  style: TextStyle(
-                    fontSize: TextSizes.medium,
-                    color: Colors.grey.shade500,
+                  child: Text(
+                    Strings.homeAddLineHistory,
+                    style: TextStyle(
+                      fontSize: TextSizes.medium,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
                 ),
               ),
             ),
-          ],
+          ),
+
+          // if (false) ...[
+          //   // 開いている状態
+          //   _UploadButton(
+          //     onTap: () {
+          //       // TODO: ファイル選択
+          //     },
+          //   ),
+          //   SizedBox(height: Dimens.x16),
+          //   Center(
+          //     child: Text(
+          //       Strings.lineHistoryOr,
+          //       style: TextStyle(
+          //         fontSize: TextSizes.small,
+          //         color: Colors.grey.shade400,
+          //       ),
+          //     ),
+          //   ),
+          //   SizedBox(height: Dimens.x16),
+          //   Container(
+          //     height: 120,
+          //     decoration: BoxDecoration(
+          //       color: Colors.white,
+          //       borderRadius: BorderRadius.circular(Dimens.x16),
+          //       border: Border.all(color: Colors.grey.shade200),
+          //     ),
+          //     child: TextField(
+          //       controller: _controller,
+          //       maxLines: null,
+          //       expands: true,
+          //       decoration: InputDecoration(
+          //         hintText: Strings.lineHistoryPasteHint,
+          //         hintStyle: TextStyle(
+          //           fontSize: TextSizes.medium,
+          //           color: Colors.grey.shade400,
+          //         ),
+          //         border: InputBorder.none,
+          //         contentPadding: EdgeInsets.all(Dimens.x16),
+          //       ),
+          //       style: TextStyle(
+          //         fontSize: TextSizes.medium,
+          //         color: Colors.grey.shade800,
+          //       ),
+          //       onChanged: (text) {
+          //         if (text.trim().isNotEmpty) {
+          //           widget.onHistoryChanged(text);
+          //         }
+          //       },
+          //     ),
+          //   ),
+          //   SizedBox(height: Dimens.x16),
+          //   Center(
+          //     child: TextButton(
+          //       onPressed: () {
+          //         setState(() => _isExpanded = false);
+          //       },
+          //       child: Text(
+          //         Strings.lineHistoryCancel,
+          //         style: TextStyle(
+          //           fontSize: TextSizes.medium,
+          //           color: Colors.grey.shade500,
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ],
         ],
       ),
     );
