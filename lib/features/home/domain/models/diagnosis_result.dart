@@ -1,3 +1,20 @@
+/// 相性点数に基づくタイトルを取得
+String getCompatibilityTitleFromScore(int score) {
+  if (score >= 90) {
+    return '運命の相手!';
+  } else if (score >= 80) {
+    return '相性バツグン!';
+  } else if (score >= 70) {
+    return '良い相性';
+  } else if (score >= 60) {
+    return 'まあまあの相性';
+  } else if (score >= 50) {
+    return '努力次第';
+  } else {
+    return '要注意';
+  }
+}
+
 /// 診断結果のアプローチアイテム
 class DiagnosisApproach {
   final String title;
@@ -37,9 +54,11 @@ class DiagnosisResult {
   });
 
   factory DiagnosisResult.fromJson(Map<String, dynamic> json) {
+    final score = json['compatibilityScore'] as int? ?? 50;
     return DiagnosisResult(
-      compatibilityScore: json['compatibilityScore'] as int? ?? 50,
-      compatibilityTitle: json['compatibilityTitle'] as String? ?? '診断中',
+      compatibilityScore: score,
+      // スコアから内部ロジックでタイトルを決定（AIの出力は無視）
+      compatibilityTitle: getCompatibilityTitleFromScore(score),
       compatibilityPoints:
           (json['compatibilityPoints'] as List<dynamic>?)
               ?.map((e) => e as String)
