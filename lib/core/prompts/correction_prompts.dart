@@ -70,55 +70,61 @@ ${yourProfile.toCorrectionPrompt(partnerProfile: partnerProfile)}
 {
   "suggestions": [
     {
-      "emoji": "😊",
-      "title": "丁寧で好印象",
+      "emoji": "💬",
+      "title": "ストレート",
       "correctedMessage": "改善後のメッセージ（絵文字を含めてもOK）",
       "tips": [
         "なぜこの表現が良いかの説明1",
         "なぜこの表現が良いかの説明2"
       ],
-      "replyPredictions": [
-        "好印象な返信パターン1（絵文字を含めてもOK）",
-        "好印象な返信パターン2",
-        "好印象な返信パターン3"
-      ]
+      "replyPredictions": {
+        "good": "🔥 好感触な返信（乗り気・ポジティブ）",
+        "neutral": "😊 普通の返信（無難・様子見）",
+        "bad": "😅 微妙な返信（引いてる・スルー気味）"
+      }
     },
     {
-      "emoji": "✨",
-      "title": "自然な誘い方",
+      "emoji": "😊",
+      "title": "自然＋親しみ",
       "correctedMessage": "改善後のメッセージ",
       "tips": [
         "説明1",
         "説明2"
       ],
-      "replyPredictions": [
-        "返信パターン1",
-        "返信パターン2",
-        "返信パターン3"
-      ]
+      "replyPredictions": {
+        "good": "🔥 好感触な返信",
+        "neutral": "😊 普通の返信",
+        "bad": "😅 微妙な返信"
+      }
     },
     {
-      "emoji": "🥰",
-      "title": "親しみやすい",
+      "emoji": "❓",
+      "title": "質問返し",
       "correctedMessage": "改善後のメッセージ",
       "tips": [
         "説明1",
         "説明2"
       ],
-      "replyPredictions": [
-        "返信パターン1",
-        "返信パターン2",
-        "返信パターン3"
-      ]
+      "replyPredictions": {
+        "good": "🔥 好感触な返信",
+        "neutral": "😊 普通の返信",
+        "bad": "😅 微妙な返信"
+      }
     }
   ]
 }''';
 
   /// プロンプトのガイドライン
   static const String _guidelines = '''
-- 各提案は異なるトーンで（丁寧、自然、親しみやすい）
+- 【重要】元メッセージの口調（丁寧語/タメ口）を分析し、同じトーンを維持すること
+- パターン1「ストレート」: 回りくどくない直球表現。伝えたいことをハッキリ
+- パターン2「自然＋親しみ」: カジュアルで親しみやすい表現
+- パターン3「質問返し」: 相手に興味を示し、会話を続けやすい形
 - tipsは2つずつ
-- replyPredictionsは3パターンずつ（相手が好印象を持った場合の返信を想定）
+- replyPredictionsは温度感別に3つ（good/neutral/bad）
+  - good: 乗り気・ポジティブな返信
+  - neutral: 無難・様子見な返信
+  - bad: ちょっと引いてる・スルー気味な返信
 - 絵文字を適度に使用して親しみやすく
 - JSONのみを出力し、他の説明文は不要''';
 }

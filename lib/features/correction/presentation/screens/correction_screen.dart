@@ -557,8 +557,8 @@ class _SuggestionCardState extends State<_SuggestionCard> {
             ),
           ),
 
-          // 返信予測（3パターン）
-          if (widget.suggestion.replyPredictions.isNotEmpty) ...[
+          // 返信予測（温度感別）
+          if (!widget.suggestion.replyPredictions.isEmpty) ...[
             SizedBox(height: Dimens.x8),
             Container(
               width: double.infinity,
@@ -578,51 +578,55 @@ class _SuggestionCardState extends State<_SuggestionCard> {
                     ),
                   ),
                   SizedBox(height: Dimens.x8),
-                  ...widget.suggestion.replyPredictions.asMap().entries.map((
-                    entry,
-                  ) {
-                    final index = entry.key;
-                    final prediction = entry.value;
-                    return Padding(
-                      padding: EdgeInsets.only(
-                        bottom:
-                            index <
-                                    widget.suggestion.replyPredictions.length -
-                                        1
-                                ? Dimens.x8
-                                : 0,
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${index + 1}. ',
-                            style: TextStyle(
-                              fontSize: TextSizes.small,
-                              color: AppColors.primaryPink,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              prediction,
-                              style: TextStyle(
-                                fontSize: TextSizes.small,
-                                color: Colors.grey.shade700,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
+                  _buildPredictionRow(
+                    '🔥',
+                    '好感触',
+                    widget.suggestion.replyPredictions.good,
+                  ),
+                  SizedBox(height: Dimens.x8),
+                  _buildPredictionRow(
+                    '😊',
+                    '普通',
+                    widget.suggestion.replyPredictions.neutral,
+                  ),
+                  SizedBox(height: Dimens.x8),
+                  _buildPredictionRow(
+                    '😅',
+                    '微妙',
+                    widget.suggestion.replyPredictions.bad,
+                  ),
                 ],
               ),
             ),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildPredictionRow(String emoji, String label, String prediction) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$emoji $label: ',
+          style: TextStyle(
+            fontSize: TextSizes.small,
+            fontWeight: FontWeight.w600,
+            color: Colors.grey.shade600,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            prediction,
+            style: TextStyle(
+              fontSize: TextSizes.small,
+              color: Colors.grey.shade700,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
