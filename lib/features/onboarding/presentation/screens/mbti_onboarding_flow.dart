@@ -20,7 +20,7 @@ class MbtiOnboardingFlow extends ConsumerStatefulWidget {
 }
 
 class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
-  int _currentStep = 0; // 0: あなた, 1: 相手, 2: ローディング, 3: 結果
+  int _currentStep = 0; // 0: あなた, 1: 相手, 2: 結果
   LoveType? _yourMbti;
   LoveType? _partnerMbti;
 
@@ -30,8 +30,6 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
         return Strings.homeYourMbti;
       case 1:
         return Strings.homePartnerMbti;
-      case 2:
-        return '診断中...';
       default:
         return '診断結果';
     }
@@ -61,20 +59,15 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
     });
   }
 
-  void _onNext() async {
+  void _onNext() {
     if (_currentStep == 0 && _yourMbti != null) {
       setState(() => _currentStep = 1);
     } else if (_currentStep == 1 && _partnerMbti != null) {
       // 両方の選択を保存
       ref.read(yourMbtiProvider.notifier).state = _yourMbti;
       ref.read(partnerMbtiProvider.notifier).state = _partnerMbti;
-      // ローディング画面へ
+      // 結果画面へ（_ResultStep 内でローディング表示）
       setState(() => _currentStep = 2);
-      // 2秒後に結果画面へ
-      await Future.delayed(const Duration(seconds: 2));
-      if (mounted) {
-        setState(() => _currentStep = 3);
-      }
     }
   }
 
@@ -86,13 +79,8 @@ class _MbtiOnboardingFlowState extends ConsumerState<MbtiOnboardingFlow> {
 
   @override
   Widget build(BuildContext context) {
-    // ステップ2: ローディング画面
+    // ステップ2: 結果画面（ローディング → 結果表示）
     if (_currentStep == 2) {
-      return _LoadingStep();
-    }
-
-    // ステップ3: 結果画面
-    if (_currentStep == 3) {
       return _ResultStep(
         yourMbti: _yourMbti!,
         partnerMbti: _partnerMbti!,
