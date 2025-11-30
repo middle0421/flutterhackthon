@@ -32,10 +32,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
     return Scaffold(
       body: IndexedStack(
         index: currentIndex,
-        children: [
-          const HomeTab(),
-          const AiAssistSelectionScreen(),
-          _PlaceholderTab(title: Strings.navSettings),
+        children: const [
+          HomeTab(),
+          AiAssistSelectionScreen(),
         ],
       ),
       bottomNavigationBar: Container(
@@ -65,13 +64,6 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   label: Strings.navAiAssist,
                   isSelected: currentIndex == 1,
                   onTap: () => ref.read(currentTabProvider.notifier).state = 1,
-                ),
-                _NavItem(
-                  icon: Icons.settings_outlined,
-                  activeIcon: Icons.settings,
-                  label: Strings.navSettings,
-                  isSelected: currentIndex == 2,
-                  onTap: () => ref.read(currentTabProvider.notifier).state = 2,
                 ),
               ],
             ),
@@ -125,24 +117,3 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-class _PlaceholderTab extends StatelessWidget {
-  final String title;
-
-  const _PlaceholderTab({required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
-      body: Center(
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: TextSizes.extraLarge,
-            color: Colors.grey.shade400,
-          ),
-        ),
-      ),
-    );
-  }
-}
