@@ -41,8 +41,8 @@ class Strings {
   // ========== ホーム（脈あり診断） ==========
   static const String homeTitle = '脈あり診断';
   static const String homeSubtitle = 'あなたと相手のタイプを教えてください';
-  static const String homeYourMbti = 'あなたの恋愛MBTI';
-  static const String homePartnerMbti = '相手の恋愛MBTI';
+  static const String homeYourMbti = 'あなたのラブタイプ';
+  static const String homePartnerMbti = '相手のラブタイプ';
   static const String homeYourMbtiHint = 'あなたのMBTIを選択';
   static const String homePartnerMbtiHint = '相手のMBTIを選択';
   static const String homeLineHistoryTitle = 'LINE履歴で精度アップ（任意）';
@@ -60,8 +60,10 @@ class Strings {
   static const String lineHistoryCancel = 'キャンセル';
   // 最近のできごと
   static const String recentContextTitle = '最近のできごと';
-  static const String recentContextDescription = '相手との最近のやりとりや出来事を書くと、より精度の高い診断ができます';
-  static const String recentContextHint = '例：先週、一緒にカフェに行って2時間くらい話しました。相手から「また行こう」と言ってくれました。';
+  static const String recentContextDescription =
+      '相手との最近のやりとりや出来事を書くと、より精度の高い診断ができます';
+  static const String recentContextHint =
+      '例：先週、一緒にカフェに行って2時間くらい話しました。相手から「また行こう」と言ってくれました。';
 
   // ========== AI添削・提案 ==========
   static const String aiAssistTitle = '添削・提案';

@@ -79,15 +79,16 @@ class HomeTab extends ConsumerWidget {
         elevation: 0,
         centerTitle: false,
         // 再診断モードの場合は戻るボタンを表示
-        leading: isRediagnosisMode
-            ? IconButton(
-                icon: Icon(Icons.arrow_back, color: Colors.grey.shade800),
-                onPressed: () {
-                  // 再診断モードを解除して診断結果に戻る
-                  ref.read(isRediagnosisModeProvider.notifier).state = false;
-                },
-              )
-            : null,
+        leading:
+            isRediagnosisMode
+                ? IconButton(
+                  icon: Icon(Icons.arrow_back, color: Colors.grey.shade800),
+                  onPressed: () {
+                    // 再診断モードを解除して診断結果に戻る
+                    ref.read(isRediagnosisModeProvider.notifier).state = false;
+                  },
+                )
+                : null,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -117,7 +118,8 @@ class HomeTab extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () {
                         // 再診断モードをONにする（診断結果は保持）
-                        ref.read(isRediagnosisModeProvider.notifier).state = true;
+                        ref.read(isRediagnosisModeProvider.notifier).state =
+                            true;
                       },
                       icon: Icon(
                         Icons.refresh,
@@ -167,7 +169,7 @@ class HomeTab extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // あなたの恋愛MBTI
+                          // あなたのラブタイプ
                           _MbtiSelector(
                             label: Strings.homeYourMbti,
                             hint: Strings.homeYourMbtiHint,
@@ -191,7 +193,7 @@ class HomeTab extends ConsumerWidget {
                           ),
                           SizedBox(height: Dimens.x24),
 
-                          // 相手の恋愛MBTI
+                          // 相手のラブタイプ
                           _MbtiSelector(
                             label: Strings.homePartnerMbti,
                             hint: Strings.homePartnerMbtiHint,
@@ -256,7 +258,8 @@ class HomeTab extends ConsumerWidget {
                         ref.read(diagnosisResultProvider.notifier).state =
                             result;
                         // 再診断モードを解除
-                        ref.read(isRediagnosisModeProvider.notifier).state = false;
+                        ref.read(isRediagnosisModeProvider.notifier).state =
+                            false;
                         // 診断結果を保存
                         await saveDiagnosis(ref);
                       }
