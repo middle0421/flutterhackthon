@@ -26,6 +26,7 @@ class DiagnosisRepository {
     required String yourTypeCode,
     required String partnerTypeCode,
     String? lineHistory,
+    String? recentContext,
   }) async {
     await _ensureInitialized();
 
@@ -33,6 +34,7 @@ class DiagnosisRepository {
       yourTypeCode: yourTypeCode,
       partnerTypeCode: partnerTypeCode,
       lineHistory: lineHistory,
+      recentContext: recentContext,
     );
 
     try {

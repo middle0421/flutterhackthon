@@ -11,12 +11,14 @@ class DiagnosisResultScreen extends StatefulWidget {
   final LoveType yourMbti;
   final LoveType partnerMbti;
   final String? lineHistory;
+  final String? recentContext;
 
   const DiagnosisResultScreen({
     super.key,
     required this.yourMbti,
     required this.partnerMbti,
     this.lineHistory,
+    this.recentContext,
   });
 
   @override
@@ -41,6 +43,7 @@ class _DiagnosisResultScreenState extends State<DiagnosisResultScreen> {
         yourTypeCode: widget.yourMbti.code,
         partnerTypeCode: widget.partnerMbti.code,
         lineHistory: widget.lineHistory,
+        recentContext: widget.recentContext,
       );
       if (mounted) {
         setState(() {

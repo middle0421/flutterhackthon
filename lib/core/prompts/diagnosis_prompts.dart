@@ -1,8 +1,143 @@
 import 'lovetype_profiles.dart';
 
+/// 相性スコア計算結果
+class CompatibilityScore {
+  final int baseScore;
+  final int lfScore;
+  final int caScore;
+  final int rpScore;
+  final int oeScore;
+  final String lfAnalysis;
+  final String caAnalysis;
+  final String rpAnalysis;
+  final String oeAnalysis;
+
+  const CompatibilityScore({
+    required this.baseScore,
+    required this.lfScore,
+    required this.caScore,
+    required this.rpScore,
+    required this.oeScore,
+    required this.lfAnalysis,
+    required this.caAnalysis,
+    required this.rpAnalysis,
+    required this.oeAnalysis,
+  });
+
+  int get totalScore => baseScore + lfScore + caScore + rpScore + oeScore;
+
+  String get scoreBreakdown => '''
+【相性スコア計算結果】
+基礎点: $baseScore点
+L-F軸（ペース）: ${lfScore >= 0 ? '+' : ''}$lfScore点 → $lfAnalysis
+C-A軸（甘え方）: ${caScore >= 0 ? '+' : ''}$caScore点 → $caAnalysis
+R-P軸（恋愛観）: ${rpScore >= 0 ? '+' : ''}$rpScore点 → $rpAnalysis
+O-E軸（スタンス）: ${oeScore >= 0 ? '+' : ''}$oeScore点 → $oeAnalysis
+━━━━━━━━━━━━━━━━━━
+合計: $totalScore点
+''';
+}
+
 /// 診断機能用のプロンプト
 class DiagnosisPrompts {
   DiagnosisPrompts._();
+
+  /// 相性スコアを計算
+  static CompatibilityScore calculateCompatibilityScore(
+    String yourCode,
+    String partnerCode,
+  ) {
+    if (yourCode.length != 4 || partnerCode.length != 4) {
+      return const CompatibilityScore(
+        baseScore: 50,
+        lfScore: 0,
+        caScore: 0,
+        rpScore: 0,
+        oeScore: 0,
+        lfAnalysis: '判定不可',
+        caAnalysis: '判定不可',
+        rpAnalysis: '判定不可',
+        oeAnalysis: '判定不可',
+      );
+    }
+
+    // ベースライン
+    const int baseline = 50;
+
+    // L-F軸（ペース）: 補完(L×F)=+20, 同質=+10
+    final yourL = yourCode[0];
+    final partnerL = partnerCode[0];
+    int lfScore;
+    String lfAnalysis;
+    if (yourL != partnerL) {
+      lfScore = 20;
+      lfAnalysis = 'リード役とフォロー役の補完関係◎';
+    } else if (yourL == 'L') {
+      lfScore = 10;
+      lfAnalysis = '両方リード型 → 主導権の譲り合いが必要';
+    } else {
+      lfScore = 10;
+      lfAnalysis = '両方フォロー型 → どちらかがリードする場面も必要';
+    }
+
+    // C-A軸（甘え方）: 補完(C×A)=+25, 同質(C×C)=-5, (A×A)=+5
+    final yourC = yourCode[1];
+    final partnerC = partnerCode[1];
+    int caScore;
+    String caAnalysis;
+    if (yourC != partnerC) {
+      caScore = 25;
+      caAnalysis = '甘える側と受け入れる側の理想的な補完関係◎◎';
+    } else if (yourC == 'C') {
+      caScore = -5;
+      caAnalysis = '両方甘えたいタイプ → 甘え合いの譲り合いが課題';
+    } else {
+      caScore = 5;
+      caAnalysis = '両方受け入れ型 → 甘え上手になることが鍵';
+    }
+
+    // R-P軸（恋愛観）: 同質=+15, 異質=+10
+    final yourR = yourCode[2];
+    final partnerR = partnerCode[2];
+    int rpScore;
+    String rpAnalysis;
+    if (yourR == partnerR) {
+      rpScore = 15;
+      rpAnalysis = yourR == 'R'
+          ? '同じ現実派 → 価値観が合い安定した関係◎'
+          : '同じ情熱派 → ドラマチックな恋愛を共有◎';
+    } else {
+      rpScore = 10;
+      rpAnalysis = '現実派と情熱派 → お互いの視点から学び合える';
+    }
+
+    // O-E軸（スタンス）: 同質=+15, 異質=+10
+    final yourO = yourCode[3];
+    final partnerO = partnerCode[3];
+    int oeScore;
+    String oeAnalysis;
+    if (yourO == partnerO) {
+      oeScore = 15;
+      oeAnalysis = yourO == 'O'
+          ? '同じ自由派 → 束縛なく自然体でいられる◎'
+          : '同じ真面目派 → 一途で誠実な関係を築ける◎';
+    } else {
+      oeScore = 10;
+      oeAnalysis = '自由派と真面目派 → バランスが取れた関係';
+    }
+
+    return CompatibilityScore(
+      baseScore: baseline,
+      lfScore: lfScore,
+      caScore: caScore,
+      rpScore: rpScore,
+      oeScore: oeScore,
+      lfAnalysis: lfAnalysis,
+      caAnalysis: caAnalysis,
+      rpAnalysis: rpAnalysis,
+      oeAnalysis: oeAnalysis,
+    );
+  }
 
   /// LoveType 16 理論の説明
   static const String loveTypeTheory = '''
@@ -57,26 +192,66 @@ class DiagnosisPrompts {
     required String yourTypeCode,
     required String partnerTypeCode,
     String? lineHistory,
+    String? recentContext,
   }) {
     final yourProfile = LoveTypeProfiles.getProfile(yourTypeCode);
     final partnerProfile = LoveTypeProfiles.getProfile(partnerTypeCode);
 
     if (yourProfile == null || partnerProfile == null) {
-      return _getBasicPrompt(yourTypeCode, partnerTypeCode, lineHistory);
+      return _getBasicPrompt(
+        yourTypeCode,
+        partnerTypeCode,
+        lineHistory,
+        recentContext,
+      );
     }
 
+    // 相性スコアを計算
+    final score = calculateCompatibilityScore(yourTypeCode, partnerTypeCode);
+    final hasLineHistory = lineHistory != null && lineHistory.isNotEmpty;
+    final hasRecentContext = recentContext != null && recentContext.isNotEmpty;
+    final hasAnyContext = hasLineHistory || hasRecentContext;
+
     final typeContext = _buildTypeContext(yourProfile, partnerProfile);
-    final lineContext =
-        lineHistory != null && lineHistory.isNotEmpty
-            ? '''
+
+    // LINE履歴セクション
+    final lineSection = hasLineHistory
+        ? '''
 【LINE履歴】
 $lineHistory
 
-LINE履歴の内容も考慮して、より具体的なアドバイスを提供してください。
+LINE履歴から読み取れること：
+- 会話の頻度と返信スピード → 相性の良さを示す
+- 絵文字やスタンプの使用 → 親密度を示す
+- 話題の広がりや深さ → 相性の深さを示す
+- ネガティブなやり取りの有無 → 課題を示す
 '''
-            : '';
+        : '';
 
-    final axisAnalysis = _buildAxisAnalysis(yourTypeCode, partnerTypeCode);
+    // 最近の出来事・アピールセクション
+    final recentSection = hasRecentContext
+        ? '''
+【最近の出来事・状況】
+$recentContext
+
+この情報から読み取れること：
+- 2人の関係性の現状
+- 相手への気持ちや熱量
+- アプローチの機会やタイミング
+- 具体的なアドバイスに活かせるポイント
+'''
+        : '';
+
+    // スコア調整の説明
+    final scoreAdjustment = hasAnyContext
+        ? '''
+【スコア調整について】
+基礎スコア（${score.totalScore}点）を以下の情報に基づいて調整してください：
+${hasLineHistory ? '- LINE履歴の内容: ±5点' : ''}
+${hasRecentContext ? '- 最近の出来事・状況: ±5点' : ''}
+合計で最大±${hasLineHistory && hasRecentContext ? '10' : '5'}点の範囲で調整可能です。
+'''
+        : '';
 
     return '''
 $systemRole
@@ -85,15 +260,22 @@ $loveTypeTheory
 
 $typeContext
 
-$axisAnalysis
-$lineContext
+${score.scoreBreakdown}
+$lineSection
+$recentSection
+$scoreAdjustment
+【重要：スコアについて】
+基礎スコアは ${score.totalScore}点 です。
+${hasAnyContext ? '追加情報を考慮して調整し、最終スコアをcompatibilityScoreに設定してください。' : 'このスコアをそのままcompatibilityScoreに設定してください。'}
+
 【分析ステップ】
 以下の順序で2人の相性を分析してください：
 
-1. まず、4軸それぞれの組み合わせを確認し、補完関係か同質関係かを判断
-2. 2人の「強み」となるポイントを特定（相性が良い軸）
-3. 「注意点」となるポイントを特定（すれ違いが起きやすい軸）
-4. 具体的なアプローチ方法を、相手のタイプ特性に基づいて提案
+1. 4軸それぞれの計算結果を確認し、強みと課題を特定
+2. 2人の「強み」となるポイントを3つ挙げる（相性が良い軸を中心に）
+3. 相手のタイプ特性に基づいた具体的なアプローチ方法を3つ提案
+${hasLineHistory ? '4. LINE履歴の会話パターンを踏まえたアドバイスを含める' : ''}
+${hasRecentContext ? '${hasLineHistory ? '5' : '4'}. 最近の出来事・状況を踏まえた具体的なアドバイスを含める' : ''}
 
 ※分析結果を踏まえて、最終的なJSONのみを出力してください。
 
@@ -105,61 +287,6 @@ $_jsonSchema
 【注意事項】
 $_guidelines
 ''';
-  }
-
-  /// 4軸の相性分析を構築
-  static String _buildAxisAnalysis(String yourCode, String partnerCode) {
-    if (yourCode.length != 4 || partnerCode.length != 4) {
-      return '';
-    }
-
-    final axes = [
-      (
-        name: 'ペース（L/F）',
-        you: yourCode[0],
-        partner: partnerCode[0],
-        complementary: 'L-F',
-        desc: yourCode[0] == partnerCode[0]
-            ? '同じペース感 → 自然体でいられる'
-            : 'リード役とフォロー役 → 補完関係◎',
-      ),
-      (
-        name: '甘え方（C/A）',
-        you: yourCode[1],
-        partner: partnerCode[1],
-        complementary: 'C-A',
-        desc: yourCode[1] == partnerCode[1]
-            ? (yourCode[1] == 'C' ? '両方甘えたい → 譲り合いが必要' : '両方受け入れ型 → 甘え上手が鍵')
-            : '甘える側と受け入れる側 → 補完関係◎',
-      ),
-      (
-        name: '恋愛観（R/P）',
-        you: yourCode[2],
-        partner: partnerCode[2],
-        complementary: 'R-R or P-P',
-        desc: yourCode[2] == partnerCode[2]
-            ? '同じ恋愛観 → 価値観が合う◎'
-            : '現実派と情熱派 → お互いの視点を学べる',
-      ),
-      (
-        name: 'スタンス（O/E）',
-        you: yourCode[3],
-        partner: partnerCode[3],
-        complementary: 'O-O or E-E',
-        desc: yourCode[3] == partnerCode[3]
-            ? '同じスタンス → 安定感◎'
-            : '自由派と真面目派 → バランスが取れる',
-      ),
-    ];
-
-    final buffer = StringBuffer('【4軸の相性分析】\n');
-    for (final axis in axes) {
-      buffer.writeln(
-        '${axis.name}: あなた(${axis.you}) × 相手(${axis.partner}) → ${axis.desc}',
-      );
-    }
-
-    return buffer.toString();
   }
 
   /// LoveType情報からコンテキストを構築
@@ -230,15 +357,23 @@ ${partnerProfile.compatibility.bestMatch == yourProfile.code ? '${partnerProfile
     String yourTypeCode,
     String partnerTypeCode,
     String? lineHistory,
+    String? recentContext,
   ) {
+    final score = calculateCompatibilityScore(yourTypeCode, partnerTypeCode);
+
     return '''
 $systemRole
 
 【あなたのタイプ】$yourTypeCode
 【相手のタイプ】$partnerTypeCode
-${lineHistory != null ? '【LINE履歴】$lineHistory' : ''}
+
+${score.scoreBreakdown}
+
+${lineHistory != null && lineHistory.isNotEmpty ? '【LINE履歴】\n$lineHistory\n' : ''}
+${recentContext != null && recentContext.isNotEmpty ? '【最近の出来事・状況】\n$recentContext\n' : ''}
 
 上記の情報を元に、2人の相性を診断してください。
+基礎スコアは ${score.totalScore}点 です。
 
 【出力形式】
 $_jsonSchema
@@ -277,11 +412,17 @@ $_guidelines
 
   /// プロンプトのガイドライン
   static const String _guidelines = '''
-- compatibilityScoreは0〜100の整数（ベストマッチなら80以上推奨）
-- compatibilityTitleは相性度に応じた日本語タイトル（例: 90以上「運命の相手!」、80以上「相性バツグン!」、70以上「良い相性」、60以上「まあまあ」、60未満「努力が必要」）
-- compatibilityPointsは3つ、2人のタイプ特性を考慮した具体的なポイント
-- approachesは3つ、相手のタイプに効果的なアプローチ方法
+- compatibilityScoreは計算された基礎スコアを使用（LINE履歴がある場合のみ±10点の調整可）
+- compatibilityTitleは相性度に応じた日本語タイトル：
+  ・90点以上: 「運命の相手!」
+  ・80-89点: 「相性バツグン!」
+  ・70-79点: 「良い相性」
+  ・60-69点: 「まあまあの相性」
+  ・50-59点: 「努力次第」
+  ・50点未満: 「要注意」
+- compatibilityPointsは3つ、4軸の分析結果に基づいた具体的なポイント
+- approachesは3つ、相手のタイプの「効果的なアプローチ」と「NGなアプローチ」を考慮した提案
 - summaryは2人の相性を一言でまとめる（50文字以内）
-- LINE履歴がある場合は、その内容も考慮してより具体的なアドバイスを
+- LINE履歴がある場合は、会話パターンも考慮してより具体的なアドバイスを
 - JSONのみを出力し、他の説明文は不要''';
 }

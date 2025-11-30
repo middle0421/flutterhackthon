@@ -58,6 +58,10 @@ class Strings {
   static const String lineHistoryOr = 'または';
   static const String lineHistoryPasteHint = 'LINEのトーク履歴を貼り付け';
   static const String lineHistoryCancel = 'キャンセル';
+  // 最近のできごと
+  static const String recentContextTitle = '最近のできごと';
+  static const String recentContextDescription = '相手との最近のやりとりや出来事を書くと、より精度の高い診断ができます';
+  static const String recentContextHint = '例：先週、一緒にカフェに行って2時間くらい話しました。相手から「また行こう」と言ってくれました。';
 
   // ========== AI添削・提案 ==========
   static const String aiAssistTitle = '添削・提案';
