@@ -94,15 +94,8 @@ class _ResultState extends StatelessWidget {
 
   const _ResultState({required this.state});
 
-  void _copyToClipboard(BuildContext context, String text) {
+  void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(Strings.correctionCopied),
-        duration: const Duration(seconds: 1),
-        backgroundColor: AppColors.primaryPurple,
-      ),
-    );
   }
 
   @override
@@ -115,6 +108,51 @@ class _ResultState extends StatelessWidget {
           // 相手からのメッセージ
           _ReceivedMessageCard(message: state.receivedMessage),
           SizedBox(height: Dimens.x24),
+
+          // 注意メッセージ
+          Container(
+            padding: EdgeInsets.all(Dimens.x16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF5F0),
+              borderRadius: BorderRadius.circular(Dimens.x12),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: Dimens.x24,
+                  color: const Color(0xFFFF9800),
+                ),
+                SizedBox(width: Dimens.x12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '必ず内容を確認してから送信してください',
+                        style: TextStyle(
+                          fontSize: TextSizes.medium,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFFE65100),
+                        ),
+                      ),
+                      SizedBox(height: Dimens.x4),
+                      Text(
+                        '送信による結果について、当アプリは責任を負いかねます。',
+                        style: TextStyle(
+                          fontSize: TextSizes.small,
+                          color: const Color(0xFFBF360C),
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: Dimens.x16),
 
           // 提案ヘッダー
           Row(
@@ -139,7 +177,7 @@ class _ResultState extends StatelessWidget {
           // 提案カード
           ...state.suggestions.map((suggestion) => _SuggestionResultCard(
                 suggestion: suggestion,
-                onCopy: () => _copyToClipboard(context, suggestion.suggestedMessage),
+                onCopy: () => _copyToClipboard(suggestion.suggestedMessage),
               )),
         ],
       ),
@@ -186,7 +224,7 @@ class _ReceivedMessageCard extends StatelessWidget {
   }
 }
 
-class _SuggestionResultCard extends StatelessWidget {
+class _SuggestionResultCard extends StatefulWidget {
   final SuggestionResult suggestion;
   final VoidCallback onCopy;
 
@@ -194,6 +232,21 @@ class _SuggestionResultCard extends StatelessWidget {
     required this.suggestion,
     required this.onCopy,
   });
+
+  @override
+  State<_SuggestionResultCard> createState() => _SuggestionResultCardState();
+}
+
+class _SuggestionResultCardState extends State<_SuggestionResultCard> {
+  bool _isCopied = false;
+
+  void _handleCopy() {
+    widget.onCopy();
+    setState(() => _isCopied = true);
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _isCopied = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,12 +265,12 @@ class _SuggestionResultCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                suggestion.emoji,
+                widget.suggestion.emoji,
                 style: TextStyle(fontSize: TextSizes.large),
               ),
               SizedBox(width: Dimens.x8),
               Text(
-                suggestion.title,
+                widget.suggestion.title,
                 style: TextStyle(
                   fontSize: TextSizes.medium,
                   fontWeight: FontWeight.bold,
@@ -240,7 +293,7 @@ class _SuggestionResultCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  suggestion.suggestedMessage,
+                  widget.suggestion.suggestedMessage,
                   style: TextStyle(
                     fontSize: TextSizes.medium,
                     color: Colors.grey.shade800,
@@ -249,25 +302,38 @@ class _SuggestionResultCard extends StatelessWidget {
                 ),
                 SizedBox(height: Dimens.x12),
                 GestureDetector(
-                  onTap: onCopy,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.copy,
-                        size: Dimens.x16,
+                  onTap: _isCopied ? null : _handleCopy,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Dimens.x12,
+                      vertical: Dimens.x8,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border.all(
                         color: AppColors.primaryPurple,
+                        width: 1,
                       ),
-                      SizedBox(width: Dimens.x4),
-                      Text(
-                        Strings.correctionCopy,
-                        style: TextStyle(
-                          fontSize: TextSizes.small,
+                      borderRadius: BorderRadius.circular(Dimens.x8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _isCopied ? Icons.check : Icons.copy_outlined,
+                          size: Dimens.x16,
                           color: AppColors.primaryPurple,
-                          fontWeight: FontWeight.w600,
                         ),
-                      ),
-                    ],
+                        SizedBox(width: Dimens.x4),
+                        Text(
+                          _isCopied ? 'コピーしました！' : Strings.correctionCopy,
+                          style: TextStyle(
+                            fontSize: TextSizes.small,
+                            color: AppColors.primaryPurple,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -276,7 +342,7 @@ class _SuggestionResultCard extends StatelessWidget {
           SizedBox(height: Dimens.x12),
 
           // ポイント
-          ...suggestion.tips.map((tip) => Padding(
+          ...widget.suggestion.tips.map((tip) => Padding(
                 padding: EdgeInsets.only(bottom: Dimens.x8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +372,7 @@ class _SuggestionResultCard extends StatelessWidget {
               )),
 
           // 相手の予想リアクション
-          if (suggestion.expectedReactions.isNotEmpty) ...[
+          if (widget.suggestion.expectedReactions.isNotEmpty) ...[
             SizedBox(height: Dimens.x8),
             Container(
               width: double.infinity,
@@ -326,12 +392,12 @@ class _SuggestionResultCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: Dimens.x8),
-                  ...suggestion.expectedReactions.asMap().entries.map((entry) {
+                  ...widget.suggestion.expectedReactions.asMap().entries.map((entry) {
                     final index = entry.key;
                     final reaction = entry.value;
                     return Padding(
                       padding: EdgeInsets.only(
-                        bottom: index < suggestion.expectedReactions.length - 1
+                        bottom: index < widget.suggestion.expectedReactions.length - 1
                             ? Dimens.x8
                             : 0,
                       ),

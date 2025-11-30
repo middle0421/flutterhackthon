@@ -127,6 +127,9 @@ class _AiAssistSelectionScreenState
                             : AppColors.primaryPink,
                     hasText: _hasText,
                   ),
+                  SizedBox(height: Dimens.x16),
+                  // 注意メッセージ
+                  const _AiDisclaimerBox(),
                 ],
               ),
             ),
@@ -377,6 +380,46 @@ class _SubmitButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AiDisclaimerBox extends StatelessWidget {
+  const _AiDisclaimerBox();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(Dimens.x16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF9E6),
+        borderRadius: BorderRadius.circular(Dimens.x12),
+        border: Border.all(
+          color: const Color(0xFFFFE082),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline,
+            size: Dimens.x20,
+            color: const Color(0xFFFFB300),
+          ),
+          SizedBox(width: Dimens.x12),
+          Expanded(
+            child: Text(
+              'AIが提案するメッセージは参考です。必ず内容を確認してから送信してくださいね✨',
+              style: TextStyle(
+                fontSize: TextSizes.small,
+                color: const Color(0xFF8D6E00),
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
