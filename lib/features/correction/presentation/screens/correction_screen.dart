@@ -578,22 +578,22 @@ class _SuggestionCardState extends State<_SuggestionCard> {
                     ),
                   ),
                   SizedBox(height: Dimens.x8),
-                  _buildPredictionRow(
-                    '🔥',
-                    '好感触',
-                    widget.suggestion.replyPredictions.good,
+                  _PredictionRow(
+                    emoji: '🔥',
+                    label: '好感触',
+                    prediction: widget.suggestion.replyPredictions.good,
                   ),
                   SizedBox(height: Dimens.x8),
-                  _buildPredictionRow(
-                    '😊',
-                    '普通',
-                    widget.suggestion.replyPredictions.neutral,
+                  _PredictionRow(
+                    emoji: '😊',
+                    label: '普通',
+                    prediction: widget.suggestion.replyPredictions.neutral,
                   ),
                   SizedBox(height: Dimens.x8),
-                  _buildPredictionRow(
-                    '😅',
-                    '微妙',
-                    widget.suggestion.replyPredictions.bad,
+                  _PredictionRow(
+                    emoji: '😅',
+                    label: '微妙',
+                    prediction: widget.suggestion.replyPredictions.bad,
                   ),
                 ],
               ),
@@ -604,7 +604,21 @@ class _SuggestionCardState extends State<_SuggestionCard> {
     );
   }
 
-  Widget _buildPredictionRow(String emoji, String label, String prediction) {
+}
+
+class _PredictionRow extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final String prediction;
+
+  const _PredictionRow({
+    required this.emoji,
+    required this.label,
+    required this.prediction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
